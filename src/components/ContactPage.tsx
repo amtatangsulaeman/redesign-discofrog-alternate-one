@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Check, Mail, MessageCircle, Phone } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Mail, Message, Phone } from "pixelarticons/react";
 import { gsap, useGSAP, EASE, REDUCED_MOTION } from "@/lib/gsap";
 import { ABOUT } from "@/lib/about";
 import SectionHeader from "./SectionHeader";
@@ -18,12 +18,13 @@ import styles from "./ContactPage.module.css";
  * There is no mail backend yet: submitting composes a ready-to-send email in the visitor's
  * mail app (the button says so). Swap `send()` for a POST to an API route when one exists.
  */
-const NEEDS = ["Brand identity", "Website", "SEO & growth", "Motion & 3D", "Company profile", "Something else"];
+const OTHER = "Something else";
+const NEEDS = ["Brand identity", "Website", "SEO & growth", "Motion & 3D", "Company profile", OTHER];
 const WHEN = ["As soon as possible", "In 1–3 months", "Later this year", "Just exploring"];
 const MAX = 1000;
 
 const STEPS = [
-  { label: "Your needs", title: "What can we help with?", sub: "Pick anything that fits. It takes about two minutes in total." },
+  { label: "Your needs", title: "What can we help with?", sub: "Pick at least one service. It takes about two minutes in total." },
   { label: "The project", title: "Tell us a little more", sub: "A few lines is plenty. We’ll ask the rest on a call." },
   { label: "Your details", title: "Where should we reply?", sub: "We reply within one business day." },
 ] as const;
@@ -52,6 +53,7 @@ export default function ContactPage() {
   const id = useId();
   const [form, setForm] = useState({ name: "", email: "", company: "", details: "" });
   const [needs, setNeeds] = useState<string[]>([]);
+  const [other, setOther] = useState("");
   const [when, setWhen] = useState<string | null>(null);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [tried, setTried] = useState<Record<number, boolean>>({});
@@ -103,7 +105,16 @@ export default function ContactPage() {
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: k === "details" ? e.target.value.slice(0, MAX) : e.target.value }));
   const blur = (k: string) => () => setTouched((t) => ({ ...t, [k]: true }));
-  const toggleNeed = (n: string) => setNeeds((s) => (s.includes(n) ? s.filter((x) => x !== n) : [...s, n]));
+  // "Something else" stands alone: picking it clears the rest, picking anything else clears it
+  const toggleNeed = (n: string) =>
+    setNeeds((s) => {
+      if (s.includes(n)) return s.filter((x) => x !== n);
+      if (n === OTHER) return [OTHER];
+      return [...s.filter((x) => x !== OTHER), n];
+    });
+  const isOther = needs.includes(OTHER);
+  const needsError =
+    needs.length === 0 ? "Pick at least one service." : isOther && !other.trim() ? "Tell us what you have in mind." : "";
 
   const send = () => {
     const subject = `New project: ${form.company.trim() || form.name.trim()}`;
@@ -111,7 +122,7 @@ export default function ContactPage() {
       `Name: ${form.name.trim()}`,
       `Email: ${form.email.trim()}`,
       form.company.trim() && `Brand / company: ${form.company.trim()}`,
-      needs.length > 0 && `Looking for: ${needs.join(", ")}`,
+      needs.length > 0 && `Looking for: ${isOther ? `Something else: ${other.trim()}` : needs.join(", ")}`,
       when && `Timing: ${when}`,
     ].filter(Boolean);
     // details set apart by a blank line so the email reads naturally
@@ -126,6 +137,10 @@ export default function ContactPage() {
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setTried((t) => ({ ...t, [step]: true }));
+    if (step === 0 && needsError) {
+      document.getElementById(isOther ? `${id}-other` : `${id}-needs-first`)?.focus();
+      return;
+    }
     const first = (["details", "name", "email"] as const).find((k) => STEP_OF[k] === step && errors[k]);
     if (first) {
       document.getElementById(`${id}-${first}`)?.focus();
@@ -174,7 +189,7 @@ export default function ContactPage() {
 
   return (
     <section ref={root} className={styles.page}>
-      <SectionHeader eyebrow="Contact  /  Jakarta & Melbourne" title="Let’s talk" code="Hi." />
+      <SectionHeader as="h1" title="Let’s talk" />
 
       <div className={styles.layout}>
         {/* ——— Info column ——— */}
@@ -184,21 +199,21 @@ export default function ContactPage() {
             takes.
           </p>
           <p className={styles.promise} data-fade>
-            <Check size={16} strokeWidth={2.5} aria-hidden /> We reply within one business day.
+            <Check width={24} height={24} aria-hidden /> We reply within one business day.
           </p>
 
           <div className={styles.quick} data-fade>
             <p className={styles.small}>Prefer to talk now?</p>
             <div className={styles.quickRow}>
-              <Button href={ABOUT.whatsapp} icon={MessageCircle}>
+              <Button href={ABOUT.whatsapp} icon={Message}>
                 Chat on WhatsApp
               </Button>
               <Button href={`mailto:${ABOUT.email}?subject=${encodeURIComponent("Intro call")}`} variant="soft" icon={Phone}>
                 Book a call
               </Button>
             </div>
-            <a href={`mailto:${ABOUT.email}`} className={styles.mailLink}>
-              <Mail size={16} strokeWidth={2} aria-hidden /> {ABOUT.email}
+            <a href={`mailto:${ABOUT.email}`} className={`${styles.mailLink} tap`}>
+              <Mail width={24} height={24} aria-hidden /> {ABOUT.email}
             </a>
           </div>
 
@@ -253,7 +268,7 @@ export default function ContactPage() {
                     <span className={styles.bar} aria-hidden />
                     {i < step ? (
                       <button type="button" className={styles.stepLink} onClick={() => goTo(i)}>
-                        <Check size={13} strokeWidth={2.5} aria-hidden /> {p.label}
+                        <Check width={24} height={24} aria-hidden /> {p.label}
                         <span className={styles.sr}> (completed, edit)</span>
                       </button>
                     ) : (
@@ -267,9 +282,6 @@ export default function ContactPage() {
 
               <div className={styles.panel} data-step key={step}>
                 <div className={styles.formHead}>
-                  <p className={styles.count}>
-                    Step {step + 1} of {STEPS.length}
-                  </p>
                   <h2 ref={heading} className={styles.formTitle} tabIndex={-1}>
                     {s.title}
                   </h2>
@@ -280,22 +292,45 @@ export default function ContactPage() {
                   <>
                     <fieldset className={styles.fieldset}>
                       <legend className={styles.label}>
-                        Services <span className={styles.opt}>Pick any</span>
+                        Services <span className={styles.opt}>Pick at least one</span>
                       </legend>
                       <div className={styles.chips}>
-                        {NEEDS.map((n) => (
+                        {NEEDS.map((n, k) => (
                           <button
                             key={n}
+                            id={k === 0 ? `${id}-needs-first` : undefined}
                             type="button"
                             aria-pressed={needs.includes(n)}
                             className={`${styles.chip} ${needs.includes(n) ? styles.on : ""}`}
                             onClick={() => toggleNeed(n)}
                           >
-                            {needs.includes(n) && <Check size={14} strokeWidth={2.5} aria-hidden />}
+                            {needs.includes(n) && <Check width={24} height={24} aria-hidden />}
                             {n}
                           </button>
                         ))}
                       </div>
+                      {isOther && (
+                        <div className={styles.field} style={{ marginTop: 16 }}>
+                          <label htmlFor={`${id}-other`} className={styles.label}>
+                            What do you need?
+                          </label>
+                          <input
+                            id={`${id}-other`}
+                            className={styles.input}
+                            value={other}
+                            onChange={(e) => setOther(e.target.value.slice(0, 200))}
+                            placeholder="e.g. Packaging design for a new product line"
+                            aria-invalid={tried[0] && !other.trim() ? true : undefined}
+                            aria-describedby={tried[0] && needsError ? `${id}-needs-err` : undefined}
+                            autoFocus
+                          />
+                        </div>
+                      )}
+                      {tried[0] && needsError && (
+                        <p id={`${id}-needs-err`} className={styles.error} role="alert" style={{ marginTop: 12 }}>
+                          {needsError}
+                        </p>
+                      )}
                     </fieldset>
 
                     <fieldset className={styles.fieldset}>

@@ -91,7 +91,6 @@ export default function Process() {
         { scale: 0.6, rotate: -14, y: 30 },
         { scale: 1, rotate: 0, y: 0, duration: 0.8, ease: "back.out(2)", overwrite: true },
       );
-      gsap.fromTo("[data-big-num]", { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: EASE.outExpo });
     },
     { scope: root, dependencies: [active] },
   );
@@ -100,18 +99,12 @@ export default function Process() {
 
   return (
     <section id="process" ref={root} className={styles.process}>
-      <SectionHeader eyebrow="Explore  03  /  Approach" title="How we work" code="A.04" />
+      <SectionHeader title="How we work" />
 
       <div className={styles.layout}>
         {/* sticky panel (desktop) */}
         <aside className={styles.panel} aria-hidden>
           <div className={styles.panelCard} style={{ background: step.tint }}>
-            <div className={styles.counter}>
-              <span className={styles.bigNum} data-big-num key={active}>
-                {String(active + 1).padStart(2, "0")}
-              </span>
-              <span className={styles.total}>/ {String(STEPS.length).padStart(2, "0")}</span>
-            </div>
             <div className={styles.frog} data-frog>
               <Image src={step.frog} alt="" fill sizes="280px" />
             </div>
@@ -126,9 +119,6 @@ export default function Process() {
           {STEPS.map((s, i) => (
             <li key={s.title} className={`${styles.step} ${i === active ? styles.isActive : ""}`} data-step>
               <span className={styles.dot} aria-hidden />
-              <div className={styles.stepHead} data-rise>
-                <span className={styles.num}>{String(i + 1).padStart(2, "0")}</span>
-              </div>
               <h3 className={styles.title} data-rise>
                 {s.title}
               </h3>

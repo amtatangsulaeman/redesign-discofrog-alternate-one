@@ -62,8 +62,9 @@
 
 .title {
   font-size: var(--fs-h2);
+  font-family: var(--font-heading);
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--heading-tracking);
   color: var(--fg);
   transition: transform 0.6s var(--ease-out-expo), color 0.3s;
 }
@@ -269,9 +270,8 @@
 
 .star {
   position: absolute;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
+  width: 4px;
+  height: 4px;
   background: #fffbe9;
   opacity: 0.8;
 }
@@ -319,19 +319,13 @@
   visibility: hidden;
 }
 
-.caught {
-  font-family: var(--font-mono), monospace;
-  font-size: var(--fs-caption);
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
 .cardTitle {
-  margin: 14px 0 18px;
+  margin: 0 0 18px;
   font-size: var(--fs-h2);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--heading-tracking);
   color: var(--fg);
 }
 
@@ -374,19 +368,18 @@
 
 .dot {
   position: relative;
-  width: 14px;
-  height: 14px;
-  border: 1.5px solid var(--rule);
-  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--rule);
 }
 
 .dot::after {
   content: "";
   position: absolute;
-  inset: -1.5px;
-  border-radius: 50%;
+  inset: -2px;
   background: #fdd26e;
-  box-shadow: 0 0 12px 3px rgba(253, 210, 110, 0.6);
+  /* a stepped pixel halo instead of a soft glow */
+  box-shadow: 0 0 0 4px rgba(253, 210, 110, 0.3);
   opacity: var(--on, 0);
 }
 
@@ -411,23 +404,35 @@
   position: absolute;
 }
 
+/* pixel halo: a plus of 6px cells around the body, fainter cells on the diagonals and tips */
 .flyGlow {
   position: absolute;
-  left: -20px;
-  top: -20px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 236, 160, 0.95) 0%, rgba(253, 210, 110, 0.5) 30%, rgba(253, 210, 110, 0) 70%);
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  background: rgba(255, 236, 160, 0.95);
+  box-shadow:
+    6px 0 rgba(253, 210, 110, 0.6),
+    -6px 0 rgba(253, 210, 110, 0.6),
+    0 6px rgba(253, 210, 110, 0.6),
+    0 -6px rgba(253, 210, 110, 0.6),
+    6px 6px rgba(253, 210, 110, 0.25),
+    -6px 6px rgba(253, 210, 110, 0.25),
+    6px -6px rgba(253, 210, 110, 0.25),
+    -6px -6px rgba(253, 210, 110, 0.25),
+    12px 0 rgba(253, 210, 110, 0.2),
+    -12px 0 rgba(253, 210, 110, 0.2),
+    0 12px rgba(253, 210, 110, 0.2),
+    0 -12px rgba(253, 210, 110, 0.2);
 }
 
 .flyBody {
   position: absolute;
-  left: -4px;
+  left: -3px;
   top: -3px;
-  width: 8px;
+  width: 6px;
   height: 6px;
-  border-radius: 50%;
   background: #fff7cf;
 }
 
@@ -437,10 +442,9 @@
   left: 0;
   top: 0;
   width: 0;
-  height: 8px;
-  border-radius: 4px;
-  /* same pink as the tongue drawn in the frog's mouth */
-  background: linear-gradient(#ff8fab, #f26a8c);
+  height: 6px;
+  /* same pink as the tongue drawn in the frog's mouth, flat like a pixel */
+  background: #f26a8c;
   transform-origin: 0 50%;
 }
 
@@ -450,9 +454,8 @@
   position: absolute;
   right: -6px;
   top: -3px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
+  width: 12px;
+  height: 12px;
   background: #ff7a9a;
 }
 

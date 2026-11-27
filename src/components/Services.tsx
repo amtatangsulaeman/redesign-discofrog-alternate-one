@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown } from "pixelarticons/react";
 import { gsap, useGSAP, EASE, ScrollTrigger, pauseWhenOffscreen } from "@/lib/gsap";
 import { SERVICES } from "@/lib/services";
 import { bringToLife, part } from "@/lib/frogLife";
+import { FROG_ANCHORS } from "@/lib/frogArt";
 import FrogArt from "./FrogArt";
+import PixelLilyPad from "./PixelLilyPad";
 import SectionHeader from "./SectionHeader";
 import styles from "./Services.module.css";
 
@@ -37,7 +39,6 @@ const FLIES_NARROW = [
   [0.36, 0.08],
   [0.9, 0.58],
 ];
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
 export default function Services() {
   const root = useRef<HTMLElement>(null);
@@ -92,7 +93,7 @@ export default function Services() {
         // frog's layout box (unaffected by its turn/squash transforms) — the drawn tongue in
         // frog-disco.svg sits at (108, 111) of 216 × 226 — then turned with the frog about its
         // feet (transform-origin 50% 100%) by the angle it faces for that catch.
-        const MOUTH_Y = 111 / 226;
+        const MOUTH_Y = FROG_ANCHORS.mouthY;
         const perch = frog.offsetParent as HTMLElement;
         const mouth = (turnDeg = 0) => {
           const w = frog.offsetWidth;
@@ -117,7 +118,10 @@ export default function Services() {
           return { m, len: Math.hypot(f.x - m.x, f.y - m.y), angle: (Math.atan2(f.y - m.y, f.x - m.x) * 180) / Math.PI };
         };
 
-        gsap.set(cards, { autoAlpha: 0, y: 30 });
+        // the first card is simply there: if it waited for the (non-scrubbed) intro catch, a fast
+        // scroll or a jump could fire that intro late and lay card 1 over a later card or the finale
+        gsap.set(cards.slice(1), { autoAlpha: 0, y: 30 });
+        gsap.set(cards[0], { autoAlpha: 1, y: 0 });
         gsap.set(tongue, { scaleX: 0 });
         gsap.set(belly, { opacity: 0 });
         gsap.set(dots, { "--on": 0 });
@@ -157,9 +161,9 @@ export default function Services() {
           tl.to(pupils, { x: () => Math.cos(aim(i)) * 7, y: () => Math.sin(aim(i)) * 6, duration: 0.1, ease: "power2.out" }, t)
             .to(shines, { x: () => Math.cos(aim(i)) * 3, y: () => Math.sin(aim(i)) * 2.5, duration: 0.1, ease: "power2.out" }, t)
             // after the gulp: a happy squint, a little chewing, eyes back to the middle
-            .to(eyes, { scaleY: 0.45, svgOrigin: "108 52", duration: 0.08, ease: "power2.out" }, t + 0.56)
+            .to(eyes, { scaleY: 0.45, svgOrigin: FROG_ANCHORS.eye, duration: 0.08, ease: "power2.out" }, t + 0.56)
             .to(eyes, { scaleY: 1, duration: 0.15, ease: "power2.out" }, t + 0.76)
-            .to(mouthArt, { scaleY: 1.3, svgOrigin: "108 100", duration: 0.05, ease: "sine.inOut", yoyo: true, repeat: 3 }, t + 0.58)
+            .to(mouthArt, { scaleY: 1.3, svgOrigin: FROG_ANCHORS.mouth, duration: 0.05, ease: "sine.inOut", yoyo: true, repeat: 3 }, t + 0.58)
             .to([...pupils, ...shines], { x: 0, y: 0, duration: 0.2, ease: "power2.out" }, t + 0.62);
           // crouch and turn first, back to full height before the tongue leaves the mouth, so the
           // mouth is exactly where the tongue starts
@@ -179,7 +183,7 @@ export default function Services() {
             .to(belly, { opacity: 0.25 + i * 0.22, duration: 0.2 }, t + 0.56)
             .to(dots[i], { "--on": 1, duration: 0.15 }, t + 0.56);
           if (i > 0) tl.to(cards[i - 1], { autoAlpha: 0, y: -24, duration: 0.2, ease: "power2.in" }, t + 0.1);
-          tl.to(cards[i], { autoAlpha: 1, y: 0, duration: 0.3, ease: "power3.out" }, t + 0.6);
+          if (i > 0) tl.to(cards[i], { autoAlpha: 1, y: 0, duration: 0.3, ease: "power3.out" }, t + 0.6);
         };
 
         // the frog catches the first firefly as the pond scrolls in
@@ -195,7 +199,7 @@ export default function Services() {
             trigger: el,
             start: "top top",
             // each catch takes ~3/4 of a screen of scrolling
-            end: () => `+=${Math.round(window.innerHeight * 0.75 * (N + HOLD))}`,
+            end: () => `+=${Math.round(window.innerHeight * 0.55 * (N + HOLD))}`,
             pin: true,
             // the section is a flex column, where ScrollTrigger would skip the spacing by default
             pinSpacing: true,
@@ -226,7 +230,7 @@ export default function Services() {
           .to("[data-night-water]", { opacity: 0, duration: 0.7, ease: "power1.inOut" }, SUNRISE + 0.15)
           .to(belly, { opacity: 1, duration: 0.3 }, SUNRISE + 0.1)
           .to(body, { y: -50, scaleY: 1.08, scaleX: 0.94, duration: 0.18, ease: "power2.out" }, SUNRISE + 0.3)
-          .to(eyes, { scale: 1.12, svgOrigin: "108 52", duration: 0.15, ease: "back.out(3)" }, SUNRISE + 0.3)
+          .to(eyes, { scale: 1.12, svgOrigin: FROG_ANCHORS.eye, duration: 0.15, ease: "back.out(3)" }, SUNRISE + 0.3)
           .to(eyes, { scale: 1, duration: 0.2 }, SUNRISE + 0.55)
           .to(body, { y: 0, scaleY: 1, scaleX: 1, duration: 0.22, ease: "bounce.out" }, SUNRISE + 0.48)
           .fromTo(finale, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power3.out" }, SUNRISE + 0.35)
@@ -289,7 +293,7 @@ export default function Services() {
 
   return (
     <section id="services" ref={root} className={styles.services}>
-      <SectionHeader eyebrow="Explore  02  /  Capabilities" title="What we do" code="S.04" />
+      <SectionHeader title="What we do" />
 
       {/* ——— Desktop: the night pond (the wrapper is full-bleed; the pinned stage fills it) ——— */}
       <div className={styles.nightWrap}>
@@ -310,11 +314,8 @@ export default function Services() {
 
         {/* what the frog has caught so far */}
         <div className={styles.cards}>
-          {SERVICES.map((s, i) => (
+          {SERVICES.map((s) => (
             <article key={s.slug} className={styles.card} data-card aria-labelledby={`night-${s.slug}`}>
-              <p className={styles.caught}>
-                Caught {pad2(i + 1)} / {pad2(SERVICES.length)}
-              </p>
               <h3 id={`night-${s.slug}`} className={styles.cardTitle}>
                 {s.title}
               </h3>
@@ -324,10 +325,9 @@ export default function Services() {
             </article>
           ))}
           <div className={styles.card} data-finale>
-            <p className={styles.caught}>Morning</p>
             <p className={styles.cardTitle}>That’s what we do. Here’s how we do it.</p>
             <p className={styles.hint}>
-              Keep scrolling <ArrowDown size={15} strokeWidth={2} aria-hidden />
+              Keep scrolling <ArrowDown width={24} height={24} aria-hidden />
             </p>
           </div>
           {/* the jar: one dot per firefly caught */}
@@ -349,17 +349,7 @@ export default function Services() {
           ))}
           <span className={styles.tongue} data-tongue />
           <div className={styles.perch}>
-            <svg className={styles.padSvg} viewBox="0 0 220 100">
-              <ellipse cx="110" cy="60" rx="104" ry="36" fill="rgba(0, 0, 0, 0.25)" />
-              <path d="M110 50 L213.6 46.5 A104 40 0 1 1 204.3 33.1 Z" fill="#3f7d4a" stroke="#2f6339" strokeWidth="2" />
-              <g stroke="rgba(255,255,255,0.18)" strokeWidth="1.6" strokeLinecap="round">
-                <path d="M110 50 L28 34" />
-                <path d="M110 50 L36 70" />
-                <path d="M110 50 L110 88" />
-                <path d="M110 50 L180 78" />
-                <path d="M110 50 L60 16" />
-              </g>
-            </svg>
+            <PixelLilyPad tone="night" className={styles.padSvg} />
             <div className={styles.frog} data-frog>
               <div className={styles.frogBody} data-fbody>
                 <FrogArt name="disco" className={styles.frogArt} />
@@ -390,7 +380,7 @@ export default function Services() {
                 <span className={styles.summary}>{s.summary}</span>
                 <span className={styles.arrow}>
                   <span data-arrow className={styles.arrowGlyph}>
-                    <ArrowDown size={24} strokeWidth={2} />
+                    <ArrowDown width={24} height={24} />
                   </span>
                 </span>
               </span>

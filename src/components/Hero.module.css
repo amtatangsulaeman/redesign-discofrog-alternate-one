@@ -74,6 +74,28 @@
   pointer-events: none;
 }
 
+/* a website shot: landscape, like the screen it shows */
+/* the work: bigger than the frogs, in the photos' own 1344 × 945 frame */
+.wideTile {
+  width: max(150px, calc(var(--u) * 270));
+  height: max(106px, calc(var(--u) * 190));
+}
+
+/* what the sticker is: the discipline */
+.tileLabel {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  white-space: nowrap;
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: var(--fs-caption);
+  line-height: 1.3;
+  color: var(--ink);
+  pointer-events: none;
+}
+
 /* the 3D frogs fill their sticker — the renders already carry a little margin */
 .tileFrog {
   object-fit: contain;
@@ -116,8 +138,9 @@
   pointer-events: none; /* drags reach the pile underneath */
   font-weight: 500;
   font-size: max(44px, calc(var(--u) * 112));
+  font-family: var(--font-heading);
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--heading-tracking);
   text-align: center;
   color: var(--ink);
   user-select: text;
@@ -135,24 +158,102 @@
   display: block;
 }
 
-/* ——— Description card ——— */
-.card {
-  /* grows with the type so the text never crowds the edges on wide screens */
-  width: min(max(460px, calc(var(--u) * 520)), calc(100vw - 2 * var(--gutter)));
-  border-radius: 14px;
+/* ——— The pitch, as speech bubbles floating around the headline ——— */
+.bubble {
+  position: absolute;
+  z-index: 3; /* over the pile: hopping frogs pass behind */
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  rotate: var(--r);
+  pointer-events: none; /* drags reach the pile underneath */
+}
+
+/* the bubble itself lives on the animated layer so it pops in as one */
+.bubbleInner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 22px 22px 22px 6px;
+  font-size: var(--fs-lede);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* chat tail at the square corner */
+.bubbleInner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(100% - 1px);
+  width: 16px;
+  height: 10px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.right .bubbleInner {
+  border-radius: 22px 22px 6px 22px;
+}
+
+.right .bubbleInner::before {
+  left: auto;
+  right: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.lead .bubbleInner {
+  max-width: 340px;
+}
+
+.lead .bubbleInner {
+  white-space: normal;
   background: var(--ink);
   color: var(--white);
 }
 
-.cardInner {
-  padding: 0.95em 1.35em 1em;
-  font-size: var(--fs-lede);
-  line-height: 1.45;
+.point .bubbleInner {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(26, 26, 22, 0.08);
 }
 
-.cardInner strong {
-  font-weight: 500;
-  color: var(--yellow);
+.point .bubbleInner::before {
+  background: var(--white);
+}
+
+.cta {
+  z-index: 5; /* the one action stays on top of the pile */
+  pointer-events: auto;
+}
+
+.cta .bubbleInner {
+  font-family: var(--font-heading);
+  background: var(--yellow);
+  color: var(--ink);
+  /* transform belongs to GSAP here (pop-in), so only the colour transitions */
+  transition: background-color 0.2s ease;
+}
+
+.cta .bubbleInner svg {
+  transition: transform 0.2s ease;
+}
+
+.cta .bubbleInner:hover {
+  background-color: #fcc64a;
+}
+
+.cta .bubbleInner:hover svg {
+  transform: translateX(2px);
+}
+
+.cta .bubbleInner:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
 @media (max-width: 800px) {
@@ -161,15 +262,40 @@
     padding-bottom: 32px;
   }
 
+  /* three lines here, so it sits higher, in the space the pile leaves empty */
   .headline {
-    top: 52%;
+    top: 38%;
+  }
+
+  .bubble {
+    left: var(--mx);
+    top: var(--my);
+  }
+
+  .bubbleInner {
+    padding: 10px 16px;
+    font-size: var(--fs-body);
+  }
+
+  .lead .bubbleInner {
+    max-width: 300px;
+  }
+
+  /* phones: a lighter pile (3 projects, 2 frogs) so the headline and the button breathe */
+  .deskOnly {
+    display: none;
+  }
+
+  /* phones: stickers are 88px, a label would cover the work */
+  .tileLabel {
+    display: none;
   }
 }
 
 /* ——— speech bubble a frog shows after a hop ——— */
 .say {
   position: absolute;
-  z-index: 6;
+  z-index: 4; /* under the "See the work" button */
   left: 0;
   top: 0;
   width: max-content;

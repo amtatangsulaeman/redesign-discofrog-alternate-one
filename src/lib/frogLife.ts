@@ -1,13 +1,14 @@
 "use client";
 
 import { gsap } from "./gsap";
+import { FROG_ANCHORS as A } from "./frogArt";
 
 /**
  * Small, shared bits of frog behaviour for the inline frog art (FrogArt): breathing, blinking,
  * eyes that follow the pointer or glance around, a talking mouth, eyes that go wide, a happy
- * squint and accessories that bounce. Coordinates are in the 216 × 226 art.
+ * squint and accessories that bounce. Pivots come from FROG_ANCHORS, so they follow the art.
  */
-const EYE_LINE = "108 52"; // blinks / squints squash the eyes about this line
+const EYE_LINE = A.eye; // blinks / squints squash the eyes about this line
 const PROPS = ["Beret", "Glasses", "Badge", "Headband"];
 
 export const part = (el: Element, name: string) => el.querySelectorAll(`[data-part="${name}"]`);
@@ -49,8 +50,8 @@ export function lookToward(el: Element, x: number, y: number) {
 export function talk(el: Element, beats = 8) {
   return gsap
     .timeline()
-    .to(part(el, "Mouth"), { scaleY: 1.45, scaleX: 0.92, svgOrigin: "108 100", duration: 0.11, ease: "sine.inOut", yoyo: true, repeat: beats - 1 })
-    .to([...part(el, "Cheek L"), ...part(el, "Cheek R")], { opacity: 1, scale: 1.15, svgOrigin: "108 107", duration: 0.3, yoyo: true, repeat: 1, repeatDelay: 1.4 }, 0);
+    .to(part(el, "Mouth"), { scaleY: 1.45, scaleX: 0.92, svgOrigin: A.mouth, duration: 0.11, ease: "sine.inOut", yoyo: true, repeat: beats - 1 })
+    .to([...part(el, "Cheek L"), ...part(el, "Cheek R")], { opacity: 1, scale: 1.15, svgOrigin: A.cheek, duration: 0.3, yoyo: true, repeat: 1, repeatDelay: 1.4 }, 0);
 }
 
 /** eyes wide (surprised, mid-jump) or back to normal */
@@ -69,7 +70,7 @@ export function squint(el: Element) {
 /** hats, glasses, badges and headbands jolt and wobble back (on landing) */
 export function bounceProps(el: Element) {
   PROPS.forEach((p) =>
-    gsap.fromTo(part(el, p), { y: -9, rotate: gsap.utils.random(-8, 8) }, { y: 0, rotate: 0, svgOrigin: "108 40", duration: 0.7, ease: "elastic.out(1, 0.35)" }),
+    gsap.fromTo(part(el, p), { y: -9, rotate: gsap.utils.random(-8, 8) }, { y: 0, rotate: 0, svgOrigin: A.props, duration: 0.7, ease: "elastic.out(1, 0.35)" }),
   );
 }
 
@@ -95,7 +96,7 @@ export function bringToLife(frogs: Element[], { followPointer = false, glance = 
     gsap.to(part(el, "Frog mascot"), {
       scaleY: 1.035,
       scaleX: 0.99,
-      svgOrigin: "108 196",
+      svgOrigin: A.feet,
       duration: gsap.utils.random(1.2, 1.8),
       delay: gsap.utils.random(0, 1.5),
       ease: "sine.inOut",

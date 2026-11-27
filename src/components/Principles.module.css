@@ -40,16 +40,10 @@
 
 .label {
   font-family: var(--font-mono), monospace;
-  font-size: var(--fs-caption);
+  font-size: max(18px, calc(var(--u) * 24));
+  line-height: 1.1;
   text-transform: uppercase;
-  color: rgba(26, 26, 22, 0.6);
-}
-
-.num {
-  font-size: max(40px, calc(var(--u) * 56));
-  font-weight: 500;
-  line-height: 0.8;
-  letter-spacing: -0.04em;
+  color: rgba(26, 26, 22, 0.75);
 }
 
 .frog {
@@ -89,9 +83,10 @@
 
 .title {
   font-size: var(--fs-h3);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .text {

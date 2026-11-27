@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "pixelarticons/react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { projectBySlug } from "@/lib/projects";
 import styles from "./ServiceList.module.css";
@@ -68,7 +68,7 @@ export default function ServiceList({ items }: { items: Service[] }) {
               <span className={styles.line}>{s.line}</span>
               <span className={styles.example}>
                 <span className={styles.exampleLabel}>e.g.</span> {s.project.name}
-                <ArrowRight size={16} strokeWidth={2} aria-hidden className={styles.arrow} />
+                <ArrowRight width={24} height={24} aria-hidden className={styles.arrow} />
               </span>
             </Link>
           </li>

@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "pixelarticons/react";
 import { gsap, useGSAP, EASE } from "@/lib/gsap";
 import { PROJECTS } from "@/lib/projects";
 import styles from "./Testimonials.module.css";
@@ -106,11 +106,16 @@ export default function Testimonials() {
           </blockquote>
           <figcaption className={styles.meta} data-meta>
             <span className={styles.author}>{q.author}</span>
-            <span className={styles.client}>
-              {q.name} · {q.services.join(", ")}
+            <span className={styles.client}>{q.name}</span>
+            <span className={styles.tags}>
+              {q.services.map((s) => (
+                <span key={s} className={styles.tag}>
+                  {s}
+                </span>
+              ))}
             </span>
-            <Link href={q.href} className={styles.link}>
-              View the work <ArrowRight size={15} strokeWidth={2} aria-hidden />
+            <Link href={q.href} className={`${styles.link} tap`}>
+              View the work <ArrowRight width={24} height={24} aria-hidden />
             </Link>
           </figcaption>
         </figure>
@@ -125,13 +130,13 @@ export default function Testimonials() {
       <div className={styles.bar}>
         <div className={styles.controls}>
           <button className={styles.ctrl} onClick={() => go(i - 1, -1)} aria-label="Previous testimonial">
-            <ArrowLeft size={18} strokeWidth={2} />
+            <ArrowLeft width={24} height={24} />
           </button>
           <span className={styles.count} aria-live="off">
             {String(i + 1).padStart(2, "0")} / {String(QUOTES.length).padStart(2, "0")}
           </span>
           <button className={styles.ctrl} onClick={() => go(i + 1, 1)} aria-label="Next testimonial">
-            <ArrowRight size={18} strokeWidth={2} />
+            <ArrowRight width={24} height={24} />
           </button>
         </div>
 

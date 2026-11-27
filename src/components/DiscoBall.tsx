@@ -41,6 +41,10 @@ function createEnvironment(renderer: THREE.WebGLRenderer) {
   return tex;
 }
 
+/** The ball is rendered this many pixels across, then scaled up hard-edged, so it sits on
+ *  roughly the same pixel grid as the frogs. */
+const CELLS = 24;
+
 export default function DiscoBall({ className }: { className?: string }) {
   const mount = useRef<HTMLDivElement>(null);
 
@@ -50,8 +54,10 @@ export default function DiscoBall({ className }: { className?: string }) {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // no antialiasing and no device-pixel scaling: every rendered pixel becomes one fat pixel
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "low-power" });
+    renderer.setPixelRatio(1);
+    renderer.domElement.style.imageRendering = "pixelated";
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     el.appendChild(renderer.domElement);
@@ -76,7 +82,8 @@ export default function DiscoBall({ className }: { className?: string }) {
     ball.add(core);
 
     // Mirror tiles: latitude rings, tile count per ring follows the circumference
-    const rings = 18;
+    // few, big tiles: each one covers about two fat pixels, so the grid still reads as mirrors
+    const rings = 9;
     const tileSize = (Math.PI / rings) * 0.86;
     const placements: { lat: number; lon: number }[] = [];
     for (let r = 0; r < rings; r++) {
@@ -112,7 +119,9 @@ export default function DiscoBall({ className }: { className?: string }) {
 
     const resize = () => {
       const { width, height } = el.getBoundingClientRect();
-      renderer.setSize(width, height, false);
+      const cell = Math.max(width, 1) / CELLS;
+      // drawing buffer at the pixel-grid size; CSS stretches the canvas back to the element
+      renderer.setSize(Math.max(1, Math.round(width / cell)), Math.max(1, Math.round(height / cell)), false);
       camera.aspect = width / Math.max(height, 1);
       camera.updateProjectionMatrix();
     };

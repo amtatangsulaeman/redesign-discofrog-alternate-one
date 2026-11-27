@@ -70,9 +70,10 @@
 
 .h2 {
   font-size: var(--fs-h2);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .num {

@@ -32,7 +32,9 @@ export function createGravityStage(stage: HTMLElement, { interactive, onSync, on
   let last = 0;
   let width = 0;
 
-  const els = () => Array.from(stage.querySelectorAll<HTMLElement>("[data-body]"));
+  // bodies hidden by CSS (e.g. the extra stickers on phones) stay out of the world
+  const els = () =>
+    Array.from(stage.querySelectorAll<HTMLElement>("[data-body]")).filter((el) => getComputedStyle(el).display !== "none");
 
   function build() {
     // remove only our bodies — the mouse constraint stays in the world

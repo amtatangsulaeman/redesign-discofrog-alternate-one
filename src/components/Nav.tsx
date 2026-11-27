@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
-import { gsap, useGSAP, EASE, ScrollTrigger } from "@/lib/gsap";
+import { Menu } from "pixelarticons/react";
+import { gsap, useGSAP, EASE } from "@/lib/gsap";
 import styles from "./Nav.module.css";
 
 /** Nav modelled on clou.ch: logo · frosted link pill · round menu button → full-screen menu */
@@ -30,22 +30,24 @@ export default function Nav({ current }: { current?: string } = {}) {
     () => {
       const q = gsap.utils.selector(root);
 
-      // Wordmark turns white while it sits over a [data-nav-theme="dark"] section
-      const overDark = new Set<Element>();
-      // document-wide on purpose: selector strings inside useGSAP are scoped to the header
-      document.querySelectorAll<HTMLElement>('[data-nav-theme="dark"]').forEach((section) => {
-        ScrollTrigger.create({
-          trigger: section,
-          start: "top 56px",
-          end: "bottom 56px",
-          refreshPriority: -1, // these sections sit below the pinned showcase — measure after it
-          onToggle: (self) => {
-            if (self.isActive) overDark.add(section);
-            else overDark.delete(section);
-            setOnDark(overDark.size > 0);
-          },
+      // Wordmark turns white while it sits over a [data-nav-theme="dark"] section. Checked live on
+      // scroll from the sections' real positions: precomputed ScrollTrigger ranges went stale while
+      // the preloader and the pinned showcase changed the page height, leaving it white on the hero.
+      const LINE = 56;
+      let raf = 0;
+      const check = () => {
+        raf = 0;
+        // document-wide on purpose: selector strings inside useGSAP are scoped to the header
+        const dark = [...document.querySelectorAll<HTMLElement>('[data-nav-theme="dark"]')].some((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top <= LINE && r.bottom > LINE;
         });
-      });
+        setOnDark(dark);
+      };
+      const queue = () => void (raf ||= requestAnimationFrame(check));
+      window.addEventListener("scroll", queue, { passive: true });
+      window.addEventListener("resize", queue);
+      check();
 
       tl.current = gsap
         .timeline({ paused: true })
@@ -55,6 +57,12 @@ export default function Nav({ current }: { current?: string } = {}) {
         .from(q("[data-item-text]"), { yPercent: 110, duration: 0.9, stagger: 0.07, ease: EASE.outExpo }, 0.35)
         .from(q("[data-item-line]"), { scaleX: 0, duration: 0.9, stagger: 0.07, ease: EASE.outExpo }, 0.35)
         .from(q("[data-overlay-foot]"), { opacity: 0, y: 20, duration: 0.6, ease: "power2.out" }, 0.6);
+
+      return () => {
+        window.removeEventListener("scroll", queue);
+        window.removeEventListener("resize", queue);
+        cancelAnimationFrame(raf);
+      };
     },
     { scope: root },
   );
@@ -98,8 +106,15 @@ export default function Nav({ current }: { current?: string } = {}) {
         aria-controls="site-menu"
         aria-label={open ? "Close menu" : "Open menu"}
       >
-        <Menu className={styles.iconMenu} size={20} strokeWidth={2} aria-hidden />
-        <X className={styles.iconClose} size={20} strokeWidth={2} aria-hidden />
+        {/* the button itself is a pixel circle: 12 × 12 cells of 4px, like the frogs' grid */}
+        <svg className={styles.menuShape} viewBox="0 0 48 48" shapeRendering="crispEdges" aria-hidden>
+          <path d="M16 0h16v4h8v4h4v8h4v16h-4v8h-4v4h-8v4H16v-4H8v-4H4v-8H0V16h4V8h4V4h8z" />
+        </svg>
+        <Menu className={styles.iconMenu} width={24} height={24} aria-hidden />
+        {/* drawn on the disc's own 48-unit grid so the X sits dead centre */}
+        <svg className={styles.iconClose} viewBox="0 0 48 48" width={48} height={48} shapeRendering="crispEdges" fill="currentColor" aria-hidden>
+          <path d="M17 17h2v2h-2zM29 17h2v2h-2zM19 19h2v2h-2zM27 19h2v2h-2zM21 21h2v2h-2zM25 21h2v2h-2zM23 23h2v2h-2zM25 25h2v2h-2zM21 25h2v2h-2zM27 27h2v2h-2zM19 27h2v2h-2zM29 29h2v2h-2zM17 29h2v2h-2z" />
+        </svg>
       </button>
 
       <div id="site-menu" className={styles.overlay} data-overlay aria-hidden={!open} inert={!open}>
@@ -131,14 +146,14 @@ export default function Nav({ current }: { current?: string } = {}) {
             Jakarta & Melbourne
           </p>
           <p>
-            <a href="mailto:discofrogstudio@gmail.com">discofrogstudio@gmail.com</a>
+            <a className="tap" href="mailto:discofrogstudio@gmail.com">discofrogstudio@gmail.com</a>
             <br />
-            <a href="#">WhatsApp</a>
+            <a className="tap" href="#">WhatsApp</a>
           </p>
           <p>
-            <a href="#">Instagram</a>
+            <a className="tap" href="#">Instagram</a>
             <br />
-            <a href="#">LinkedIn</a>
+            <a className="tap" href="#">LinkedIn</a>
           </p>
         </div>
       </div>

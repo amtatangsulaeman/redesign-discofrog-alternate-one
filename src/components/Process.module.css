@@ -32,26 +32,6 @@
   transition: background-color 0.6s var(--ease-out-expo);
 }
 
-.counter {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  overflow: hidden;
-  font-weight: 500;
-  line-height: 0.85;
-}
-
-.bigNum {
-  display: block;
-  font-size: max(96px, calc(var(--u) * 168));
-  letter-spacing: -0.05em;
-}
-
-.total {
-  font-size: 22px;
-  color: rgba(26, 26, 22, 0.45);
-}
-
 .frog {
   position: absolute;
   right: 6%;
@@ -68,9 +48,10 @@
 .panelTitle {
   margin-top: auto;
   font-size: var(--fs-h3);
+  font-family: var(--font-heading);
   line-height: 1.15;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--heading-tracking);
 }
 
 /* ——— Steps ——— */
@@ -87,6 +68,9 @@
   bottom: 12px;
   width: 2px;
   background: var(--rule);
+  /* pixel dashes, 4px on / 4px off; the mask also cuts the progress fill inside */
+  -webkit-mask: repeating-linear-gradient(to bottom, #000 0 4px, transparent 4px 8px);
+  mask: repeating-linear-gradient(to bottom, #000 0 4px, transparent 4px 8px);
 }
 
 .progress {
@@ -122,35 +106,36 @@
   top: 4px;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
+  /* stepped pixel disc on a 2px grid: outline colour here, the fill is the ::after */
+  background: var(--fg);
+  clip-path: polygon(25% 0, 75% 0, 75% 12.5%, 87.5% 12.5%, 87.5% 25%, 100% 25%, 100% 75%, 87.5% 75%, 87.5% 87.5%, 75% 87.5%, 75% 100%, 25% 100%, 25% 87.5%, 12.5% 87.5%, 12.5% 75%, 0 75%, 0 25%, 12.5% 25%, 12.5% 12.5%, 25% 12.5%);
+  transition: transform 0.5s steps(2);
+}
+
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
   background: var(--bg);
-  box-shadow: inset 0 0 0 2px var(--fg);
-  transition: background-color 0.4s, transform 0.5s var(--ease-out-expo);
+  clip-path: polygon(16.667% 0, 83.333% 0, 83.333% 16.667%, 100% 16.667%, 100% 83.333%, 83.333% 83.333%, 83.333% 100%, 16.667% 100%, 16.667% 83.333%, 0 83.333%, 0 16.667%, 16.667% 16.667%);
+  transition: background-color 0.4s;
 }
 
-.isActive .dot {
+.isActive .dot::after {
   background: var(--yellow);
-  transform: scale(1.35);
 }
 
-.stepHead {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  font-family: var(--font-mono), monospace;
-  font-size: var(--fs-caption);
-  text-transform: uppercase;
-}
-
-.num {
-  color: var(--fg);
+/* 1.5× keeps the 2px cells whole (3px), so the disc stays crisp */
+.isActive .dot {
+  transform: scale(1.5);
 }
 
 .title {
   font-size: var(--fs-display);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .text {

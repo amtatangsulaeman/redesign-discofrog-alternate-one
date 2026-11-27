@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Google_Sans_Code, Google_Sans_Flex } from "next/font/google";
+import { GeistPixelSquare } from "geist/font/pixel";
 import Preloader from "@/components/Preloader";
 import "./globals.css";
 
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-loading locks scrolling until the preloader lifts (it removes the attribute)
-    <html lang="en" className={`${googleSansFlex.variable} ${googleSansCode.variable}`} data-loading="">
+    <html lang="en" className={`${googleSansFlex.variable} ${googleSansCode.variable} ${GeistPixelSquare.variable}`} data-loading="">
       <body>
         <Preloader />
         {/* without JavaScript the preloader would never lift: hide it and unlock scrolling */}

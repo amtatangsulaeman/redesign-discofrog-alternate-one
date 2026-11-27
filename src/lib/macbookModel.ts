@@ -1,29 +1,31 @@
 /**
- * Procedural MacBook Pro 13" (2020-style: Touch Bar, Touch ID, inverted-T arrows).
+ * Procedural square clamshell handheld: D-pad, four round buttons in a diamond, angled
+ * select/start pills, slotted speaker grille at the front, shoulder buttons at the back. Retro two-tone grey plastic with a fine grain.
  * Units are decimetres, origin at the centre of the base's footprint, front = +z.
+ * The previous MacBook model is in git history (src/lib/macbookModel.ts).
  */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-// Real proportions: 30.41 × 21.24 × 1.56 cm
-export const W = 3.04;
-export const D = 2.12;
-export const BASE_H = 0.1;
-export const LID_T = 0.05;
-export const LID_H = 2.03;
-// 13.3" 16:10 panel
-export const DISPLAY_W = 2.84;
+export const W = 2.5;
+export const D = 2.4;
+export const BASE_H = 0.24;
+export const LID_T = 0.14;
+export const LID_H = 2.4;
+// the showreel is 16:10, nearly edge to edge on the lid
+export const DISPLAY_W = 2.0;
 export const DISPLAY_H = DISPLAY_W / 1.6;
-export const DISPLAY_Y = 0.14 + DISPLAY_H / 2; // bottom bezel is taller than the top one
+export const DISPLAY_Y = LID_H / 2 + 0.12;
 export const OPEN_ANGLE = -0.24; // radians, tilted back
 export const CLOSED_ANGLE = Math.PI / 2;
-/** Lid hinge position, local to the laptop group */
-export const HINGE = new THREE.Vector3(0, BASE_H, -D / 2 + 0.06);
+/** Lid hinge position, local to the console group */
+export const HINGE = new THREE.Vector3(0, BASE_H, -D / 2 + 0.08);
 
-/** Rounded rectangle centred on the origin (optionally as a hole path) */
-function roundedRect(w: number, h: number, r: number, path: THREE.Path = new THREE.Shape()) {
+/** Rounded rectangle centred on the origin */
+function roundedRect(w: number, h: number, r: number) {
   const x = -w / 2;
   const y = -h / 2;
+  const path = new THREE.Shape();
   path.moveTo(x + r, y);
   path.lineTo(x + w - r, y);
   path.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -37,9 +39,8 @@ function roundedRect(w: number, h: number, r: number, path: THREE.Path = new THR
 }
 
 /** Extruded rounded slab with soft edges; occupies z ∈ [0, depth] and exactly w × h */
-function slab(w: number, h: number, r: number, depth: number, bevel: number, holes: THREE.Path[] = []) {
-  const shape = roundedRect(w - bevel * 2, h - bevel * 2, Math.max(r - bevel, 0.001)) as THREE.Shape;
-  shape.holes.push(...holes);
+function slab(w: number, h: number, r: number, depth: number, bevel: number) {
+  const shape = roundedRect(w - bevel * 2, h - bevel * 2, Math.max(r - bevel, 0.001));
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: depth - bevel * 2,
     bevelEnabled: true,
@@ -52,313 +53,166 @@ function slab(w: number, h: number, r: number, depth: number, bevel: number, hol
   return geo;
 }
 
-// ——— Keyboard layout (key widths in "u") ———
-type Key = { w: number; label?: string; sub?: string; small?: boolean; align?: "l" | "r"; half?: "up" | "down" };
-const ROWS: Key[][] = [
-  [
-    { w: 1, sub: "~", label: "`" }, { w: 1, sub: "!", label: "1" }, { w: 1, sub: "@", label: "2" },
-    { w: 1, sub: "#", label: "3" }, { w: 1, sub: "$", label: "4" }, { w: 1, sub: "%", label: "5" },
-    { w: 1, sub: "^", label: "6" }, { w: 1, sub: "&", label: "7" }, { w: 1, sub: "*", label: "8" },
-    { w: 1, sub: "(", label: "9" }, { w: 1, sub: ")", label: "0" }, { w: 1, sub: "_", label: "-" },
-    { w: 1, sub: "+", label: "=" }, { w: 1.5, label: "delete", small: true, align: "r" },
-  ],
-  [
-    { w: 1.5, label: "tab", small: true, align: "l" },
-    ..."QWERTYUIOP".split("").map((c) => ({ w: 1, label: c })),
-    { w: 1, sub: "{", label: "[" }, { w: 1, sub: "}", label: "]" }, { w: 1, sub: "|", label: "\\" },
-  ],
-  [
-    { w: 1.75, label: "caps lock", small: true, align: "l" },
-    ..."ASDFGHJKL".split("").map((c) => ({ w: 1, label: c })),
-    { w: 1, sub: ":", label: ";" }, { w: 1, sub: '"', label: "'" },
-    { w: 1.75, label: "return", small: true, align: "r" },
-  ],
-  [
-    { w: 2.25, label: "shift", small: true, align: "l" },
-    ..."ZXCVBNM".split("").map((c) => ({ w: 1, label: c })),
-    { w: 1, sub: "<", label: "," }, { w: 1, sub: ">", label: "." }, { w: 1, sub: "?", label: "/" },
-    { w: 2.25, label: "shift", small: true, align: "r" },
-  ],
-  [
-    { w: 1, label: "fn", small: true, align: "l" }, { w: 1, label: "control", small: true, align: "l" },
-    { w: 1, label: "option", small: true, align: "l" }, { w: 1.25, label: "command", small: true, align: "r" },
-    { w: 5 }, { w: 1.25, label: "command", small: true, align: "l" },
-    { w: 1, label: "option", small: true, align: "l" },
-    { w: 1, label: "◀", small: true, half: "down" }, { w: 1, label: "▲", small: true, half: "up" },
-    { w: 0, label: "▼", small: true, half: "down" }, { w: 1, label: "▶", small: true, half: "down" },
-  ],
-];
-const ROW_U = 14.5;
-
-type Placed = { x: number; z: number; w: number; d: number; key: Key };
-
-function layoutKeys(u: number, gap: number, top: number) {
-  const placed: Placed[] = [];
-  const left = -(ROW_U * u) / 2;
-  ROWS.forEach((row, r) => {
-    let cx = left;
-    const zRow = top + r * u + u / 2;
-    let lastUp: Placed | null = null;
-    row.forEach((key) => {
-      const w = key.w * u;
-      if (key.half) {
-        // inverted-T: ▲/▼ share one column, each half-height
-        const d = u / 2 - gap / 2;
-        if (key.w === 0 && lastUp) {
-          placed.push({ x: lastUp.x, z: zRow + u / 4, w: lastUp.w, d: d - gap / 2, key });
-          return;
-        }
-        const z = key.half === "up" ? zRow - u / 4 : zRow + u / 4;
-        const p = { x: cx + w / 2, z, w: w - gap, d: d - gap / 2, key };
-        placed.push(p);
-        if (key.half === "up") lastUp = p;
-        cx += w;
-        return;
-      }
-      placed.push({ x: cx + w / 2, z: zRow, w: w - gap, d: u - gap, key });
-      cx += w;
-    });
-  });
-  return placed;
-}
-
-/** White key legends + Touch Bar, drawn once to a transparent canvas over the keyboard */
-function legendTexture(
-  placed: Placed[],
-  kw: number,
-  kd: number,
-  originZ: number,
-  touchBar: { x: number; z: number; w: number; d: number },
-) {
-  const px = 2048 / kw;
+/** Fine plastic grain (tiling noise) used as bump + roughness so the shell reads as moulded plastic */
+function grainTexture() {
+  const size = 256;
   const c = document.createElement("canvas");
-  c.width = 2048;
-  c.height = Math.round(kd * px);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  const draw = () => {
-    drawLegends(c, px, kw, originZ, placed, touchBar);
-    tex.needsUpdate = true;
-  };
-  draw();
-  document.fonts?.ready.then(draw);
-  return tex;
-}
-
-function drawLegends(
-  c: HTMLCanvasElement,
-  px: number,
-  kw: number,
-  originZ: number,
-  placed: Placed[],
-  touchBar: { x: number; z: number; w: number; d: number },
-) {
+  c.width = c.height = size;
   const g = c.getContext("2d")!;
-  g.clearRect(0, 0, c.width, c.height);
-  const font = getComputedStyle(document.body).fontFamily || "system-ui";
-  const toX = (x: number) => (x + kw / 2) * px;
-  const toY = (z: number) => (z - originZ) * px;
-  g.fillStyle = "rgba(255,255,255,0.92)";
-  g.textBaseline = "middle";
-
-  placed.forEach(({ x, z, w, d, key }) => {
-    if (!key.label && !key.sub) return;
-    const cx = toX(x);
-    const cy = toY(z);
-    const kwPx = w * px;
-    const kdPx = d * px;
-    if (key.small) {
-      g.font = `500 ${Math.round(kdPx * (key.half ? 0.42 : 0.2))}px ${font}`;
-      if (key.half || !key.align) {
-        g.textAlign = "center";
-        g.fillText(key.label!, cx, cy);
-      } else {
-        g.textAlign = key.align === "l" ? "left" : "right";
-        const pad = kwPx * 0.12;
-        g.fillText(key.label!, key.align === "l" ? cx - kwPx / 2 + pad : cx + kwPx / 2 - pad, cy + kdPx * 0.28);
-      }
-    } else if (key.sub) {
-      g.textAlign = "center";
-      g.font = `500 ${Math.round(kdPx * 0.24)}px ${font}`;
-      g.fillText(key.sub, cx, cy - kdPx * 0.2);
-      g.fillText(key.label!, cx, cy + kdPx * 0.2);
-    } else {
-      g.textAlign = "center";
-      g.font = `500 ${Math.round(kdPx * 0.34)}px ${font}`;
-      g.fillText(key.label!, cx, cy);
-    }
-  });
-
-  // Touch Bar: glossy strip with a few dim controls
-  const tx = toX(touchBar.x - touchBar.w / 2);
-  const ty = toY(touchBar.z - touchBar.d / 2);
-  const tw = touchBar.w * px;
-  const th = touchBar.d * px;
-  g.fillStyle = "rgba(255,255,255,0.55)";
-  g.font = `500 ${Math.round(th * 0.34)}px ${font}`;
-  g.textAlign = "left";
-  g.fillText("esc", tx + th * 0.5, ty + th / 2);
-  g.textAlign = "center";
-  ["‹", "☼", "◫", "◑", "◁", "▷", "◂", "▸"].forEach((ch, i, all) => {
-    g.fillText(ch, tx + tw * (0.42 + (i / (all.length - 1)) * 0.52), ty + th / 2);
-  });
+  const img = g.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const v = 150 + Math.random() * 70;
+    img.data.set([v, v, v, 255], i * 4);
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(6, 6);
+  return t;
 }
 
 export function buildMacbook(screenTex: THREE.Texture, logoTex: THREE.Texture) {
-  const aluminium = new THREE.MeshStandardMaterial({ color: "#cfd1d6", metalness: 1, roughness: 0.34 });
-  const brushed = new THREE.MeshStandardMaterial({ color: "#b4b6bb", metalness: 1, roughness: 0.28 });
-  const keycap = new THREE.MeshStandardMaterial({ color: "#0b0b0c", metalness: 0.25, roughness: 0.42 });
-  const well = new THREE.MeshStandardMaterial({ color: "#2b2c30", metalness: 0.4, roughness: 0.55 });
-  const black = new THREE.MeshStandardMaterial({ color: "#0a0a0b", roughness: 0.5 });
+  const grain = grainTexture();
+  // retro greys: warm light-grey shell, darker grey lid and trims, charcoal controls
+  const textured = (color: string, roughness: number) =>
+    new THREE.MeshStandardMaterial({ color, roughness, roughnessMap: grain, bumpMap: grain, bumpScale: 1.2 });
+  const shell = textured("#aaa69c", 0.7);
+  const lidShell = textured("#5f5e5b", 0.65);
+  const shellDark = new THREE.MeshStandardMaterial({ color: "#5c5b58", roughness: 0.6 });
+  const dish = textured("#918d83", 0.75);
+  const grey = new THREE.MeshPhysicalMaterial({ color: "#2f2f32", roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3 });
+  const greyDark = new THREE.MeshStandardMaterial({ color: "#1d1d1f", roughness: 0.8 });
+  const hole = new THREE.MeshStandardMaterial({ color: "#3b3a37", roughness: 0.9 });
+  const bezel = new THREE.MeshStandardMaterial({ color: "#2e3035", roughness: 0.55 });
   const glass = new THREE.MeshStandardMaterial({ color: "#050506", metalness: 0.3, roughness: 0.06, envMapIntensity: 0.5 });
   const display = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false, color: "#000000" });
+  const plastic = (color: string) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.15 });
 
   const laptop = new THREE.Group();
+  const top = BASE_H;
+  const add = (mesh: THREE.Mesh, x: number, y: number, z: number) => {
+    mesh.position.set(x, y, z);
+    laptop.add(mesh);
+    return mesh;
+  };
+  const disc = (r: number, mat: THREE.Material, x: number, z: number, lift = 0.002) => {
+    const m = add(new THREE.Mesh(new THREE.CircleGeometry(r, 32), mat), x, top + lift, z);
+    m.rotation.x = -Math.PI / 2;
+    return m;
+  };
+  const cap = (r: number, h: number, mat: THREE.Material, x: number, z: number) =>
+    add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), mat), x, top + h / 2, z);
 
   // ——— Base ———
-  const u = (W * 0.86) / ROW_U; // key pitch
-  const gap = u * 0.1;
-  const kbTop = -D / 2 + 0.2; // back edge of the keyboard well
-  const tbD = u * 0.62; // Touch Bar row depth
-  const kbW = ROW_U * u + u * 0.18;
-  const kbD = tbD + 5 * u + u * 0.3;
-  const kbCenterZ = kbTop + kbD / 2;
-
-  // Keyboard sits in a cut-out of the top case
-  const wellHole = roundedRect(kbW, kbD, u * 0.18, new THREE.Path());
-  // after the rotation below world z = −shape y, so offset the hole by −kbCenterZ
-  const holePath = new THREE.Path(wellHole.getPoints(12).map((p) => new THREE.Vector2(p.x, p.y - kbCenterZ)));
-  const baseGeo = slab(W, D, 0.16, BASE_H, 0.018, [holePath]);
+  const baseGeo = slab(W, D, 0.24, BASE_H, 0.05);
   baseGeo.rotateX(-Math.PI / 2); // extrusion z → up (+y); shape y → −z
-  const base = new THREE.Mesh(baseGeo, aluminium);
-  laptop.add(base);
+  laptop.add(new THREE.Mesh(baseGeo, shell));
 
-  const recess = 0.012;
-  const wellMesh = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(kbW, kbD, u * 0.18) as THREE.Shape), well);
-  wellMesh.rotation.x = -Math.PI / 2;
-  wellMesh.position.set(0, BASE_H - recess, kbCenterZ);
-  laptop.add(wellMesh);
-
-  // Keys — one InstancedMesh per key size so rounded corners don't stretch
-  const rowsTop = kbTop + u * 0.15 + tbD;
-  const placed = layoutKeys(u, gap, rowsTop);
-  const keyH = 0.009;
-  const bySize = new Map<string, Placed[]>();
-  placed.forEach((p) => {
-    const id = `${p.w.toFixed(4)}x${p.d.toFixed(4)}`;
-    bySize.set(id, [...(bySize.get(id) ?? []), p]);
+  // D-pad, left, sitting in a shallow round recess
+  const pad = { x: -0.62, z: -0.28 };
+  disc(0.36, dish, pad.x, pad.z);
+  [0, Math.PI / 2].forEach((r) => {
+    const arm = add(new THREE.Mesh(new RoundedBoxGeometry(0.5, 0.07, 0.16, 2, 0.025), grey), pad.x, top + 0.035, pad.z);
+    arm.rotation.y = r;
   });
-  const m = new THREE.Matrix4();
-  bySize.forEach((keys) => {
-    const geo = new RoundedBoxGeometry(keys[0].w, keyH, keys[0].d, 2, Math.min(keys[0].d, keys[0].w) * 0.14);
-    const mesh = new THREE.InstancedMesh(geo, keycap, keys.length);
-    keys.forEach((k, i) => mesh.setMatrixAt(i, m.makeTranslation(k.x, BASE_H - recess + keyH / 2 + 0.001, k.z)));
-    laptop.add(mesh);
+  disc(0.035, greyDark, pad.x, pad.z, 0.071); // centre dimple
+
+  // four round buttons in a diamond, right (X top, A right, B bottom, Y left)
+  const face = { x: 0.62, z: -0.28 };
+  [
+    [0, -0.2, "#3b4fa8"],
+    [0.2, 0, "#a8264a"],
+    [0, 0.2, "#d9a62b"],
+    [-0.2, 0, "#3f8a52"],
+  ].forEach(([dx, dz, c]) => {
+    disc(0.11, dish, face.x + (dx as number), face.z + (dz as number));
+    cap(0.085, 0.055, plastic(c as string), face.x + (dx as number), face.z + (dz as number));
   });
 
-  // Touch Bar + Touch ID
-  const tbZ = kbTop + u * 0.12 + tbD / 2;
-  const touchId = { w: u * 0.95, d: tbD - gap };
-  const touchBar = { x: -touchId.w / 2 - gap / 2, z: tbZ, w: ROW_U * u - touchId.w - gap * 2, d: tbD - gap };
-  const tb = new THREE.Mesh(new RoundedBoxGeometry(touchBar.w, keyH, touchBar.d, 2, touchBar.d * 0.2), glass);
-  tb.position.set(touchBar.x, BASE_H - recess + keyH / 2 + 0.001, tbZ);
-  laptop.add(tb);
-  const tid = new THREE.Mesh(new RoundedBoxGeometry(touchId.w, keyH, touchId.d, 2, touchId.d * 0.2), black);
-  tid.position.set((ROW_U * u) / 2 - touchId.w / 2, BASE_H - recess + keyH / 2 + 0.001, tbZ);
-  laptop.add(tid);
+  // small home button between the controls
+  cap(0.05, 0.025, grey, 0, -0.5);
 
-  // Legends
-  const legendW = ROW_U * u;
-  const legendD = kbD - u * 0.3;
-  const legendOrigin = kbTop + u * 0.1;
-  const legends = new THREE.Mesh(
-    new THREE.PlaneGeometry(legendW, legendD),
-    new THREE.MeshBasicMaterial({
-      map: legendTexture(placed, legendW, legendD, legendOrigin, touchBar),
-      transparent: true,
-      depthWrite: false,
-      toneMapped: false,
-    }),
-  );
-  legends.rotation.x = -Math.PI / 2;
-  legends.position.set(0, BASE_H - recess + keyH + 0.0016, legendOrigin + legendD / 2);
-  laptop.add(legends);
-
-  // Trackpad — wide Force Touch glass
-  const padW = W * 0.45;
-  const padD = 0.78;
-  const padZ = kbTop + kbD + 0.07 + padD / 2;
-  const pad = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(padW, padD, 0.05) as THREE.Shape, 12), brushed);
-  pad.rotation.x = -Math.PI / 2;
-  pad.position.set(0, BASE_H + 0.0012, padZ);
-  laptop.add(pad);
-  const padEdge = new THREE.Mesh(
-    new THREE.ShapeGeometry(roundedRect(padW + 0.012, padD + 0.012, 0.056) as THREE.Shape, 12),
-    new THREE.MeshStandardMaterial({ color: "#8e9095", metalness: 1, roughness: 0.4 }),
-  );
-  padEdge.rotation.x = -Math.PI / 2;
-  padEdge.position.set(0, BASE_H + 0.0006, padZ);
-  laptop.add(padEdge);
-
-  // Thumb notch: polished half-moon scooped out of the front edge
-  const notchShape = new THREE.Shape();
-  notchShape.moveTo(-0.21, 0);
-  notchShape.quadraticCurveTo(0, 0.07, 0.21, 0);
-  notchShape.lineTo(-0.21, 0);
-  const notch = new THREE.Mesh(
-    new THREE.ShapeGeometry(notchShape, 16),
-    new THREE.MeshStandardMaterial({ color: "#eceef1", metalness: 1, roughness: 0.18 }),
-  );
-  notch.rotation.x = -Math.PI / 2;
-  notch.position.set(0, BASE_H + 0.0009, D / 2 - 0.004);
-  laptop.add(notch);
-
-  // Ports on the right side: 2× USB-C + headphone jack
-  [-0.62, -0.42].forEach((z) => {
-    const port = new THREE.Mesh(new RoundedBoxGeometry(0.01, 0.028, 0.09, 2, 0.004), black);
-    port.position.set(W / 2 - 0.002, BASE_H * 0.48, z);
-    laptop.add(port);
+  // select / start: tilted pills in little recessed slots, centre
+  [-0.17, 0.17].forEach((x) => {
+    const slot = add(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.01, 0.1, 2, 0.04), hole), x, top + 0.003, 0.2);
+    slot.rotation.y = 0.45;
+    const pill = add(new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.05, 0.065, 3, 0.03), grey), x, top + 0.025, 0.2);
+    pill.rotation.y = 0.45;
   });
-  const jack = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.01, 16), black);
-  jack.rotation.z = Math.PI / 2;
-  jack.position.set(W / 2 - 0.002, BASE_H * 0.5, 0.55);
-  laptop.add(jack);
 
-  // Hinge: dark barrel between base and lid
-  const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, W * 0.84, 24), black);
-  hinge.rotation.z = Math.PI / 2;
-  hinge.position.copy(HINGE).add(new THREE.Vector3(0, -0.01, -0.01));
-  laptop.add(hinge);
+  // speaker grille across the front: two rows of rounded slots
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 12; c++) {
+      add(new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.008, 0.035, 2, 0.015), hole), -0.77 + c * 0.14, top + 0.002, 0.74 + r * 0.08);
+    }
+  }
+
+  // power LED, front right
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.012, 0.025), new THREE.MeshBasicMaterial({ color: "#7cf0c0" })), W / 2 - 0.22, top + 0.006, 0.45);
+
+  // shoulder buttons (L / R) on the back corners
+  [-1, 1].forEach((sx) => {
+    const sh = add(new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.13, 0.12, 3, 0.04), shellDark), sx * (W / 2 - 0.3), BASE_H * 0.5, -D / 2 - 0.02);
+    sh.rotation.y = 0;
+  });
+
+  // side edge details: volume rocker on the left, card slot line on the right
+  add(new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.06, 0.32, 2, 0.012), shellDark), -W / 2 - 0.005, BASE_H * 0.5, 0.15);
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.025, 0.45), hole), W / 2 + 0.001, BASE_H * 0.4, 0.2);
+
+  // screws in the base corners
+  [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => {
+    disc(0.035, greyDark, sx * (W / 2 - 0.13), sz * (D / 2 - 0.13), 0.003);
+    const slot = add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.004, 0.008), hole), sx * (W / 2 - 0.13), top + 0.004, sz * (D / 2 - 0.13));
+    slot.rotation.y = 0.6;
+  });
+
+  // hinge barrel at the back
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, W * 0.62, 24), shellDark);
+  barrel.rotation.z = Math.PI / 2;
+  barrel.position.copy(HINGE).add(new THREE.Vector3(0, 0.02, -0.02));
+  laptop.add(barrel);
 
   // ——— Lid ———
   const lid = new THREE.Group();
   lid.position.copy(HINGE);
   laptop.add(lid);
 
-  const shellGeo = slab(W, LID_H, 0.14, LID_T, 0.012);
+  const shellGeo = slab(W, LID_H, 0.24, LID_T, 0.04);
   shellGeo.translate(0, LID_H / 2, -LID_T); // front face at z = 0, bottom edge on the hinge
-  lid.add(new THREE.Mesh(shellGeo, aluminium));
+  lid.add(new THREE.Mesh(shellGeo, lidShell));
 
-  // Edge-to-edge black glass, a thin aluminium rim left around it
-  const glassMesh = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(W - 0.035, LID_H - 0.035, 0.125) as THREE.Shape, 16), glass);
-  glassMesh.position.set(0, LID_H / 2, 0.0012);
+  // black panel with the picture in it; the glass is just around the picture (the part drawn sharp)
+  const bezelMesh = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(DISPLAY_W + 0.16, DISPLAY_H + 0.2, 0.06), 16), bezel);
+  bezelMesh.position.set(0, DISPLAY_Y, 0.0012);
+  lid.add(bezelMesh);
+  const glassMesh = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(DISPLAY_W + 0.04, DISPLAY_H + 0.04, 0.02), 4), glass);
+  glassMesh.position.set(0, DISPLAY_Y, 0.0018);
   lid.add(glassMesh);
+
+  // classic coloured pin-stripes across the top of the bezel
+  ["#a8264a", "#3b4fa8"].forEach((c, k) => {
+    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(DISPLAY_W - 0.2, 0.012), new THREE.MeshBasicMaterial({ color: c }));
+    stripe.position.set(0, DISPLAY_Y + DISPLAY_H / 2 + 0.055 + k * 0.025, 0.0016);
+    lid.add(stripe);
+  });
 
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(DISPLAY_W, DISPLAY_H), display);
   screen.position.set(0, DISPLAY_Y, 0.0024);
   lid.add(screen);
 
-  // FaceTime camera
-  const cam = new THREE.Mesh(new THREE.CircleGeometry(0.009, 16), new THREE.MeshBasicMaterial({ color: "#1d1f26" }));
-  cam.position.set(0, DISPLAY_Y + DISPLAY_H / 2 + 0.045, 0.0026);
-  lid.add(cam);
+  // rubber bumpers in the top corners of the lid
+  [-1, 1].forEach((sx) => {
+    const s = new THREE.Mesh(new THREE.CircleGeometry(0.05, 16), shellDark);
+    s.position.set(sx * (W / 2 - 0.16), LID_H - 0.13, 0.0015);
+    lid.add(s);
+  });
 
-  // Discofrog logo on the back of the lid, upright for someone looking at the closed laptop from the front
+  // Discofrog logo on the back of the lid, upright for someone looking at the closed console from the front
   const logoAspect = 151 / 46;
   const logo = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.86, 0.86 / logoAspect),
-    new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, metalness: 0.6, roughness: 0.3 }),
+    new THREE.PlaneGeometry(0.9, 0.9 / logoAspect),
+    new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, roughness: 0.5 }),
   );
   logo.rotation.set(0, Math.PI, Math.PI);
   logo.position.set(0, LID_H / 2, -LID_T - 0.001);

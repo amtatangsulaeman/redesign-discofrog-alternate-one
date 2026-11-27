@@ -33,9 +33,10 @@
 
 .title {
   font-size: var(--fs-display);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .mask {
@@ -50,8 +51,19 @@
 }
 
 .tagline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 18px;
-  font-size: var(--fs-lede);
+}
+
+/* services as outline pills; the header's a size up from the cards' */
+.tagline span {
+  padding: 6px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: var(--fs-small);
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -155,9 +167,10 @@
 
 .panelTitle {
   font-size: var(--fs-h2);
+  font-family: var(--font-heading);
   line-height: 1.05;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .panelText {
@@ -206,9 +219,10 @@
 
 .moreTitle {
   font-size: var(--fs-display);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .moreGrid {
@@ -243,13 +257,24 @@
 
 .name {
   font-size: var(--fs-h3);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .services {
-  font-size: var(--fs-small);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.services span {
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: var(--fs-label);
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -274,5 +299,6 @@
 
   .name {
     font-size: var(--fs-h3);
+    font-family: var(--font-heading);
   }
 }

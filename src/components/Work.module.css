@@ -112,13 +112,26 @@
 
 .name {
   font-size: var(--fs-h3);
+  font-family: var(--font-heading);
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--heading-tracking);
   line-height: 1.15;
 }
 
 .tags {
-  font-size: var(--fs-small);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+/* services as outline pills, like the work index */
+.tags span {
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: var(--fs-label);
+  font-weight: 500;
   color: var(--fg-muted);
 }
 
@@ -141,8 +154,9 @@
 
 .seeAllText {
   font-size: max(40px, calc(var(--u) * 112));
+  font-family: var(--font-heading);
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .count {
@@ -152,7 +166,7 @@
   vertical-align: baseline;
 }
 
-/* Lucide arrow sized to the 112px headline */
+/* pixel arrow sized to the 112px headline */
 .seeAllArrow {
   flex: none;
   align-self: center;

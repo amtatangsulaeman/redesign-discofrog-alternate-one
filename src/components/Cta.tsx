@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP, ScrollTrigger, REDUCED_MOTION, pauseWhenOffscreen } from "@/lib/gsap";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "pixelarticons/react";
 import Button from "./Button";
 import styles from "./Cta.module.css";
 

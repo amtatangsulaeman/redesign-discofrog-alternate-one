@@ -50,11 +50,29 @@
 }
 
 .author {
+  font-family: var(--font-heading);
   font-size: var(--fs-body);
   font-weight: 500;
 }
 
 .client {
+  color: var(--fg-muted);
+}
+
+/* services as outline pills, like the Services cards */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 2px;
+}
+
+.tag {
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: var(--fs-label);
+  font-weight: 500;
   color: var(--fg-muted);
 }
 

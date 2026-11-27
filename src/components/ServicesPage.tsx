@@ -1,13 +1,15 @@
 "use client";
 
-import { Fragment, useId, useRef } from "react";
+import { Fragment, useRef } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight } from "lucide-react";
-import { gsap, useGSAP, EASE, REDUCED_MOTION, ScrollTrigger, pauseWhenOffscreen } from "@/lib/gsap";
+import { ArrowDown, ArrowRight } from "pixelarticons/react";
+import { gsap, useGSAP, EASE, REDUCED_MOTION, pauseWhenOffscreen } from "@/lib/gsap";
 import { SERVICES, EXTRAS } from "@/lib/services";
 import { projectBySlug } from "@/lib/projects";
 import { bringToLife, part, talk } from "@/lib/frogLife";
+import { FROG_ANCHORS } from "@/lib/frogArt";
 import FrogArt from "./FrogArt";
+import PixelLilyPad from "./PixelLilyPad";
 import SectionHeader from "./SectionHeader";
 import styles from "./ServicesPage.module.css";
 
@@ -22,7 +24,6 @@ import styles from "./ServicesPage.module.css";
  * scrolls in. Reduced motion: the same stacked pond, still.
  * Which of the two is shown is decided in CSS with the same media query as STORY below.
  */
-const pad2 = (n: number) => String(n).padStart(2, "0");
 const STORY = "(min-width: 901px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)";
 const STACK =
   "(max-width: 900px) and (prefers-reduced-motion: no-preference), (max-height: 639px) and (prefers-reduced-motion: no-preference)";
@@ -43,36 +44,7 @@ const DROPS = [
 ];
 
 function LilyPad({ flower }: { flower?: boolean }) {
-  // unique gradient id per pad: a shared id could resolve to a copy inside a hidden layout
-  const fill = `pad-${useId().replace(/:/g, "")}`;
-  return (
-    <svg className={styles.padSvg} viewBox="0 0 220 100" aria-hidden>
-      <defs>
-        <radialGradient id={fill} cx="45%" cy="40%" r="70%">
-          <stop offset="0%" stopColor="#9bd79a" />
-          <stop offset="100%" stopColor="#5ea964" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="110" cy="60" rx="104" ry="36" fill="rgba(20, 90, 110, 0.14)" />
-      <path d="M110 50 L213.6 46.5 A104 40 0 1 1 204.3 33.1 Z" fill={`url(#${fill})`} stroke="#4c9a57" strokeWidth="2" />
-      <g stroke="rgba(255,255,255,0.4)" strokeWidth="1.6" strokeLinecap="round">
-        <path d="M110 50 L28 34" />
-        <path d="M110 50 L36 70" />
-        <path d="M110 50 L110 88" />
-        <path d="M110 50 L180 78" />
-        <path d="M110 50 L120 12" />
-        <path d="M110 50 L60 16" />
-      </g>
-      {flower && (
-        <g transform="translate(48 40)">
-          <ellipse cx="0" cy="-6" rx="7" ry="11" fill="#f7b6cf" />
-          <ellipse cx="-9" cy="0" rx="10" ry="6" fill="#f39cbd" />
-          <ellipse cx="9" cy="0" rx="10" ry="6" fill="#f39cbd" />
-          <circle cx="0" cy="-1" r="4.5" fill="#fdd26e" />
-        </g>
-      )}
-    </svg>
-  );
+  return <PixelLilyPad tone="day" flower={flower} className={styles.padSvg} />;
 }
 
 /** droplets + two ripple rings, centred on a pad; invisible until a landing plays them */
@@ -101,7 +73,6 @@ function Frog() {
 export default function ServicesPage() {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const story = useRef<ScrollTrigger | null>(null);
 
   useGSAP(
     () => {
@@ -196,8 +167,6 @@ export default function ServicesPage() {
         const mouth = part(body, "Mouth");
         const pads = gsap.utils.toArray<HTMLElement>("[data-pad]", pond);
         const bubbles = gsap.utils.toArray<HTMLElement>("[data-bubble]", pond);
-        const fills = gsap.utils.toArray<HTMLElement>("[data-fill]", el);
-        const counter = el.querySelector("[data-counter]");
         const N = pads.length;
         const HOLD = 0.35;
 
@@ -216,7 +185,6 @@ export default function ServicesPage() {
 
         gsap.set(bubbles, { opacity: 0, scale: 0.5, y: 24 });
         gsap.set(bubbles[0], { opacity: 1, scale: 1, y: 0 });
-        gsap.set(fills, { scaleX: (i: number) => (i === 0 ? 1 : 0) });
 
         // only the bubble being said is reachable by keyboard / screen readers
         let current = -1;
@@ -224,7 +192,6 @@ export default function ServicesPage() {
           if (i === current) return;
           current = i;
           bubbles.forEach((b, k) => (b.inert = k !== i));
-          if (counter) counter.textContent = `${pad2(i + 1)} / ${pad2(N)}`;
         };
         setActive(0);
 
@@ -284,18 +251,15 @@ export default function ServicesPage() {
             // …and the frog says what this pad is
             .to(bubbles[i], { opacity: 1, scale: 1, y: 0, duration: 0.2, ease: "back.out(2)" }, land + 0.1)
             // eyes wide for the jump, then it speaks
-            .to(eyes, { scale: 1.12, svgOrigin: "108 52", duration: 0.12, ease: "back.out(3)" }, up)
+            .to(eyes, { scale: 1.12, svgOrigin: FROG_ANCHORS.eye, duration: 0.12, ease: "back.out(3)" }, up)
             .to(eyes, { scale: 1, duration: 0.15, ease: "power2.out" }, land)
-            .to(mouth, { scaleY: 1.45, scaleX: 0.92, svgOrigin: "108 100", duration: 0.04, ease: "sine.inOut", yoyo: true, repeat: 5 }, land + 0.12)
-            .to(fills[i], { scaleX: 1, duration: 0.6 }, t + 0.2)
+            .to(mouth, { scaleY: 1.45, scaleX: 0.92, svgOrigin: FROG_ANCHORS.mouth, duration: 0.04, ease: "sine.inOut", yoyo: true, repeat: 5 }, land + 0.12)
             .addLabel(`c${i}`, t + 1);
         }
         tl.to({}, { duration: HOLD }).addLabel("end"); // a beat on the last pad before the page moves on
-        story.current = tl.scrollTrigger ?? null;
 
         return () => {
           bubbles.forEach((b) => (b.inert = false));
-          story.current = null;
         };
       });
 
@@ -320,13 +284,6 @@ export default function ServicesPage() {
     { scope: root },
   );
 
-  // jump to a pad in the story (desktop) or to its step (stacked)
-  const jump = (i: number) => () => {
-    const behavior = window.matchMedia(REDUCED_MOTION).matches ? "auto" : "smooth";
-    const st = story.current;
-    if (st) window.scrollTo({ top: st.labelToScroll(`c${i}`), behavior });
-    else document.getElementById(SERVICES[i].slug)?.scrollIntoView({ behavior, block: "center" });
-  };
 
   // a line split into masked words, so it can rise word by word (the space sits outside the
   // mask: trailing white space inside an inline-block is dropped)
@@ -345,14 +302,17 @@ export default function ServicesPage() {
     const p = projectBySlug(s.example)!;
     return (
       <div className={styles.bubbleInner} data-pop>
-        <p className={styles.kicker}>{s.story}</p>
         <h2 id={`${s.slug}-${where}`} className={styles.name}>
           {s.title}
         </h2>
         <p className={styles.summary}>{s.summary}</p>
-        <p className={styles.deliverables}>{s.list.flat().slice(0, 3).join("  ·  ")}</p>
-        <Link href={p.href} className={styles.see}>
-          See it in {p.name} <ArrowRight size={15} strokeWidth={2} aria-hidden />
+        <ul className={styles.deliverables}>
+          {s.list.flat().slice(0, 3).map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ul>
+        <Link href={p.href} className={`${styles.see} tap`}>
+          See it in {p.name} <ArrowRight width={24} height={24} aria-hidden />
         </Link>
       </div>
     );
@@ -360,7 +320,7 @@ export default function ServicesPage() {
 
   return (
     <section ref={root} className={styles.page}>
-      <SectionHeader eyebrow="Services  /  What we do" title="Services" code={`S.${pad2(SERVICES.length)}`} />
+      <SectionHeader as="h1" title="Services" />
 
       {/* ——— Prologue ——— */}
       <div className={styles.prologue}>
@@ -368,25 +328,12 @@ export default function ServicesPage() {
           Every brand we take on goes through the same four chapters. Our frog knows the way.
         </p>
         <p className={styles.hint} data-fade>
-          Scroll to follow the frog <ArrowDown size={15} strokeWidth={2} aria-hidden />
+          Scroll to follow the frog <ArrowDown width={24} height={24} aria-hidden />
         </p>
       </div>
 
       {/* ——— The pond: pinned story (desktop) ——— */}
       <div ref={stage} className={styles.stage}>
-        <div className={styles.stageHead}>
-          <p className={styles.count} data-counter>
-            01 / {pad2(SERVICES.length)}
-          </p>
-          <div className={styles.progress}>
-            {SERVICES.map((s, i) => (
-              <button key={s.slug} type="button" className={styles.bar} onClick={jump(i)} aria-label={`Go to ${s.title}`}>
-                <span className={styles.fill} data-fill />
-              </button>
-            ))}
-          </div>
-        </div>
-
         <div className={styles.pond} data-pond>
           <div className={styles.water} aria-hidden>
             {[0, 1, 2].map((k) => (
@@ -476,8 +423,8 @@ export default function ServicesPage() {
                   </div>
                   <h3 className={styles.extraName}>{x.name}</h3>
                   <p className={styles.extraLine}>{x.line}</p>
-                  <Link href={p.href} className={styles.extraLink}>
-                    <span className={styles.eg}>e.g.</span> {p.name} <ArrowRight size={15} strokeWidth={2} aria-hidden />
+                  <Link href={p.href} className={`${styles.extraLink} tap`}>
+                    <span className={styles.eg}>e.g.</span> {p.name} <ArrowRight width={24} height={24} aria-hidden />
                   </Link>
                 </li>
               );

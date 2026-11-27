@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP, REDUCED_MOTION } from "@/lib/gsap";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown } from "pixelarticons/react";
 import Button from "./Button";
 import styles from "./Intro.module.css";
 
@@ -25,7 +25,7 @@ export default function Intro() {
               trigger: root.current,
               start: "center center",
               // scroll distance scales with the statement length: ~3.5% of a screen per word
-              end: () => `+=${Math.round(window.innerHeight * words.length * 0.035)}`,
+              end: () => `+=${Math.round(window.innerHeight * words.length * 0.022)}`,
               pin: true,
               scrub: 0.6,
               invalidateOnRefresh: true,

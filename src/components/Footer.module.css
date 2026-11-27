@@ -72,7 +72,6 @@
   top: calc(var(--su) * 190);
   width: calc(var(--su) * 18);
   height: calc(var(--su) * 10);
-  border-radius: 3px;
   background: #b9b3af;
 }
 
@@ -82,9 +81,7 @@
   top: calc(var(--su) * 196);
   width: calc(var(--su) * 100);
   height: calc(var(--su) * 100);
-  border-radius: 50%;
-  overflow: hidden;
-  background: #c9ccd6;
+  /* no round mask: the pixel render's own stepped edge is the outline */
   pointer-events: auto;
 }
 
@@ -95,31 +92,6 @@
   width: 100%;
   height: 100%;
   display: block;
-}
-
-.shade {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.highlight {
-  position: absolute;
-  left: 20%;
-  top: 16%;
-  width: 30%;
-  height: 22%;
-  pointer-events: none;
-}
-
-.highlight img {
-  position: absolute;
-  top: -36.36%;
-  left: -26.67%;
-  width: 153.34%;
-  height: 172.72%;
 }
 
 .sparkle {
@@ -184,9 +156,10 @@
   position: relative;
   z-index: 1;
   font-size: calc(var(--u) * 330);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 0.8;
-  letter-spacing: -0.06em;
+  letter-spacing: var(--heading-tracking);
   white-space: nowrap;
 }
 

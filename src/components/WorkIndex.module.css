@@ -123,13 +123,27 @@
 
 .name {
   font-size: var(--fs-h3);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--heading-tracking);
 }
 
-.services {
-  font-size: var(--fs-small);
+.services,
+.spineMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* services as outline pills, like the Services cards */
+.services span,
+.spineMeta span {
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: var(--fs-label);
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -170,9 +184,10 @@
 
 .spineName {
   font-size: var(--fs-h3);
+  font-family: var(--font-heading);
   line-height: 1.15;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .spineLine {
@@ -182,8 +197,14 @@
 }
 
 .spineMeta {
-  font-size: var(--fs-small);
+  flex-wrap: nowrap;
   white-space: nowrap;
+}
+
+/* on the tinted spines the pills take the spine's ink */
+.spineMeta span {
+  border-color: currentColor;
+  color: inherit;
   opacity: 0.75;
 }
 
@@ -234,17 +255,38 @@
     font-size: var(--fs-lede);
   }
 
+  /* phones: a real shelf, two covers a row, everything scaled down to fit */
   .shelf {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 32px;
   }
 
   .shelf > li {
     padding-top: 0;
   }
 
-  .name,
+  .cover {
+    margin-bottom: 6px;
+    border-radius: 10px;
+  }
+
+  .open {
+    display: none;
+  }
+
+  .name {
+    font-size: 17px;
+  }
+
+  .services span {
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+
   .spineName {
     font-size: var(--fs-h3);
+    font-family: var(--font-heading);
   }
 
   .spines > li {

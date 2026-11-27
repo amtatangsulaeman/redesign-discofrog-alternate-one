@@ -158,18 +158,13 @@
   transform: rotate(45deg);
 }
 
-.kicker {
-  font-size: var(--fs-label);
-  font-weight: 500;
-  color: var(--muted);
-}
-
 .name {
-  margin: 6px 0 6px;
+  margin: 0 0 6px;
   font-size: var(--fs-h3);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .summary {
@@ -178,8 +173,20 @@
 }
 
 .deliverables {
-  margin-top: 6px;
-  font-size: var(--fs-small);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  list-style: none;
+}
+
+/* same outline pills as the Process steps, a size down for the bubble */
+.deliverables li {
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: var(--fs-label);
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -214,8 +221,7 @@
 }
 
 .see:focus-visible,
-.extraLink:focus-visible,
-.bar:focus-visible {
+.extraLink:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
 }
@@ -238,57 +244,9 @@
   }
 }
 
-.stageHead {
-  position: absolute;
-  z-index: 4;
-  top: calc(var(--nav-h) + 8px);
-  left: 0;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.count {
-  font-family: var(--font-mono), monospace;
-  font-size: var(--fs-caption);
-  text-transform: uppercase;
-  color: var(--fg-muted);
-}
-
-.progress {
-  display: flex;
-  gap: 8px;
-}
-
-.bar {
-  position: relative;
-  width: 44px;
-  height: 20px;
-}
-
-.bar::before,
-.fill {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 9px;
-  height: 2px;
-  border-radius: 2px;
-}
-
-.bar::before {
-  background: var(--rule);
-}
-
-.fill {
-  background: var(--fg);
-  transform-origin: left center;
-}
-
 .pond {
   position: absolute;
-  inset: calc(var(--nav-h) + 48px) 0 0;
+  inset: calc(var(--nav-h) + 8px) 0 0;
 }
 
 /* the water: a pale band across the bottom of the stage, edge to edge */
@@ -465,9 +423,10 @@
 .epilogue {
   max-width: 16em;
   font-size: var(--fs-h2);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .extras {
@@ -485,9 +444,10 @@
 
 .h2 {
   font-size: var(--fs-h2);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .extrasLede {
@@ -529,9 +489,10 @@
 
 .extraName {
   font-size: var(--fs-h3);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--heading-tracking);
 }
 
 .extraLine {

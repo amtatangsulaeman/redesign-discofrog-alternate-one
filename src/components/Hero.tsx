@@ -1,7 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "pixelarticons/react";
 import { gsap, useGSAP, EASE, REDUCED_MOTION, ScrollTrigger } from "@/lib/gsap";
 import { createGravityStage } from "@/lib/gravityStage";
 import type { FrogName } from "@/lib/frogArt";
@@ -15,28 +17,48 @@ import styles from "./Hero.module.css";
  * Once the pile settles the frogs come alive: every few seconds one crouches and hops, and now
  * and then the one that just landed says something about Discofrog in a speech bubble.
  */
-const TILES = [
-  { src: "/figma/floatImage1.png", bg: "#e9e2d6", photo: true, alt: "JBS Villa brand identity" },
-  { src: "/frogs/frog-goldie.svg", bg: "#fdefc4", alt: "", frog: "goldie" as FrogName },
-  { src: "/frogs/frog-byte.svg", bg: "#d8ebf6", alt: "", frog: "byte" as FrogName },
-  { src: "/frogs/frog-hopper.svg", bg: "#d6f3ec", alt: "", frog: "hopper" as FrogName },
-  { src: "/figma/logo.png", bg: "#dff2e2", alt: "" },
-  { src: "/frogs/frog-groove.svg", bg: "#ffe1ea", alt: "", frog: "groove" as FrogName },
+type Tile = { src: string; bg?: string; alt: string; frog?: FrogName; photo?: boolean; wide?: boolean; label?: string; desk?: boolean };
+// real work (a website and two identities, client in the alt) between the frogs, so the pile says what the studio makes
+const TILES: Tile[] = [
+  { src: "/work/fawkner/3.webp", bg: "#e6e2dc", photo: true, wide: true, alt: "Fawkner Property website on a laptop", label: "Fawkner · Website" },
+  { src: "/frogs/frog-goldie.svg", alt: "", frog: "goldie" },
+  { src: "/figma/floatImage1.png", bg: "#e9e2d6", photo: true, wide: true, alt: "JBS Villa brand identity", label: "JBS Villa · Brand identity" },
+  { src: "/work/formindo/1.webp", bg: "#e6e2dc", photo: true, wide: true, alt: "Formindo website", label: "Formindo · Website", desk: true },
+  { src: "/frogs/frog-byte.svg", alt: "", frog: "byte", desk: true },
+  { src: "/work/karya-alam-medika/1.webp", bg: "#dfeee9", photo: true, wide: true, alt: "Karya Alam Medika logo on letterhead", label: "Karya Alam Medika · Brand identity" },
+  { src: "/work/assa/1.webp", bg: "#e6e2dc", photo: true, wide: true, alt: "Assa Paper website", label: "Assa Paper · Website", desk: true },
+  { src: "/frogs/frog-groove.svg", alt: "", frog: "groove" },
 ];
 
 
 // what the frogs say, in turn
 const LINES = [
-  "Ribbit! We make brands move.",
+  "Ribbit. We make brands and websites.",
   "Branding, websites and SEO. All in-house.",
   "One small team, Jakarta and Melbourne.",
-  "Awwwards Nominee 2026!",
+  "Awwwards Nominee 2026",
   "Fast sites. Bold brands.",
   "Psst… the work is just below.",
 ];
 const DRAG_LINE = "Go on, throw me around.";
 
-const HEADLINE = ["Discofrog makes", "brands move."];
+// what the studio is (dark) and what it makes (light), scattered around the headline and
+// floating. x/y = centre in % of the hero (m = phones), r = tilt; `right` puts the tail on the right
+type Bubble = {
+  text: string;
+  tone: "lead" | "point" | "cta";
+  x: number; y: number; mx: number; my: number; r: number;
+  right?: boolean;
+};
+const BUBBLES: Bubble[] = [
+  { text: "Branding & website studio, Jakarta and Melbourne", tone: "lead", x: 27, y: 21, mx: 50, my: 14, r: -4 },
+  { text: "Bold identities", tone: "point", x: 77, y: 19, mx: 28, my: 23, r: 5, right: true },
+  { text: "Fast websites", tone: "point", x: 13, y: 53, mx: 72, my: 24, r: 3 },
+  { text: "SEO, all in-house", tone: "point", x: 86, y: 51, mx: 30, my: 51, r: -4, right: true },
+  { text: "See the work", tone: "cta", x: 50, y: 63, mx: 50, my: 61, r: -2, right: true },
+];
+
+const HEADLINE = ["Brands & websites", "that move"];
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -96,6 +118,19 @@ export default function Hero() {
           stagger: 0.045,
           ease: EASE.outExpo,
           delay: 0.15,
+        });
+        // the pitch bubbles pop in after the headline, then drift, each on its own rhythm
+        gsap.from("[data-pop]", { opacity: 0, scale: 0.6, y: 12, duration: 0.6, stagger: 0.09, ease: "back.out(2)", delay: 0.7 });
+        gsap.utils.toArray<HTMLElement>("[data-float]").forEach((el, i) => {
+          gsap.to(el, {
+            y: i % 2 ? 10 : -10,
+            rotation: i % 2 ? -2 : 2,
+            duration: gsap.utils.random(2.6, 3.6),
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+            delay: i * 0.3,
+          });
         });
         gsap.from("[data-rise]", { yPercent: 110, duration: 1.1, stagger: 0.1, ease: EASE.outExpo, delay: 0.1 });
         const fall = gsap.delayedCall(1.9, physics.drop);
@@ -208,7 +243,7 @@ export default function Hero() {
               <div
                 key={t.src}
                 // frogs have no sticker box: just the frog, sitting on the pile
-                className={`${styles.tile} ${t.frog ? styles.frogTile : ""}`}
+                className={`${styles.tile} ${t.frog ? styles.frogTile : ""} ${t.wide ? styles.wideTile : ""} ${t.desk ? styles.deskOnly : ""}`}
                 style={t.frog ? undefined : { background: t.bg }}
                 data-body
                 data-frog={t.frog ? "" : undefined}
@@ -222,12 +257,13 @@ export default function Hero() {
                       src={t.src}
                       alt={t.alt}
                       fill
-                      sizes="200px"
+                      sizes={t.wide ? "400px" : "200px"}
                       className={t.photo ? styles.tilePhoto : styles.tileArt}
                       draggable={false}
                       priority
                     />
                   )}
+                  {t.label && <span className={styles.tileLabel}>{t.label}</span>}
                 </div>
               </div>
             ))}
@@ -251,13 +287,25 @@ export default function Hero() {
             </div>
           </div>
 
-          <div className={styles.card} data-body>
-            <p className={styles.cardInner} data-inner>
-              Safe doesn’t stand out. We build bold identities, fast websites and SEO for brands ready to make a{" "}
-              <strong>bigger move.</strong>
-            </p>
-          </div>
-
+          {/* the pitch, in bubbles floating around the headline (not physics bodies) */}
+          {BUBBLES.map((b) => {
+            const cls = `${styles.bubble} ${styles[b.tone]} ${b.right ? styles.right : ""}`;
+            const pos = { "--x": `${b.x}%`, "--y": `${b.y}%`, "--mx": `${b.mx}%`, "--my": `${b.my}%`, "--r": `${b.r}deg` } as CSSProperties;
+            return (
+              <div key={b.text} className={cls} style={pos} data-float>
+                {b.tone === "cta" ? (
+                  <Link href="/work" className={styles.bubbleInner} data-pop>
+                    {b.text}
+                    <ArrowRight width={24} height={24} aria-hidden />
+                  </Link>
+                ) : (
+                  <p className={styles.bubbleInner} data-pop>
+                    {b.text}
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

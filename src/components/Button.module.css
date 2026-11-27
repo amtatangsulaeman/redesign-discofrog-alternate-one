@@ -1,4 +1,4 @@
-/* Collins pill: 45px, 14px/400, -0.16px tracking, hover = scale(1.04) on expo-out */
+/* Collins pill: 45px, 14px/400 in the pixel face, hover = scale(1.04) on expo-out */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -8,9 +8,10 @@
   padding: 0 24px;
   border: 1px solid transparent;
   border-radius: 96px;
+  font-family: var(--font-heading); /* pixel face, same as every <button> */
   font-size: var(--fs-label);
   font-weight: 400;
-  letter-spacing: -0.16px;
+  letter-spacing: 0;
   line-height: 1;
   white-space: nowrap;
   transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1);

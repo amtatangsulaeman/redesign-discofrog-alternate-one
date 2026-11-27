@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { LayoutGrid, Rows3, ArrowRight } from "lucide-react";
+import { Grid2x22, ListBox, ArrowRight } from "pixelarticons/react";
 import { gsap, useGSAP, EASE, REDUCED_MOTION } from "@/lib/gsap";
 import { attachPixelHover } from "@/lib/pixelHover";
 import { PROJECTS } from "@/lib/projects";
@@ -58,11 +58,7 @@ export default function WorkIndex() {
 
   return (
     <section ref={root} className={styles.page}>
-      <SectionHeader
-        eyebrow={`Portfolio  /  ${PROJECTS.length} projects`}
-        title="All work"
-        code={`P.${PROJECTS.length}`}
-      />
+      <SectionHeader as="h1" title="All work" />
 
       <div className={styles.bar} data-toggle>
         <p className={styles.lede}>
@@ -75,7 +71,7 @@ export default function WorkIndex() {
             className={view === "shelf" ? styles.on : undefined}
             onClick={() => setView("shelf")}
           >
-            <LayoutGrid size={15} strokeWidth={2} aria-hidden /> Shelf
+            <Grid2x22 width={24} height={24} aria-hidden /> Shelf
           </button>
           <button
             role="tab"
@@ -83,7 +79,7 @@ export default function WorkIndex() {
             className={view === "spines" ? styles.on : undefined}
             onClick={() => setView("spines")}
           >
-            <Rows3 size={15} strokeWidth={2} aria-hidden /> Spines
+            <ListBox width={24} height={24} aria-hidden /> Spines
           </button>
         </div>
       </div>
@@ -102,11 +98,15 @@ export default function WorkIndex() {
                     className={styles.photo}
                   />
                   <span className={styles.open} aria-hidden>
-                    <ArrowRight size={18} strokeWidth={2} />
+                    <ArrowRight width={24} height={24} />
                   </span>
                 </div>
                 <h3 className={styles.name}>{p.name}</h3>
-                <p className={styles.services}>{p.services.join(" · ")}</p>
+                <p className={styles.services}>
+                  {p.services.map((s) => (
+                    <span key={s}>{s}</span>
+                  ))}
+                </p>
               </Link>
             </li>
           ))}
@@ -122,7 +122,11 @@ export default function WorkIndex() {
               <Link href={p.href} className={styles.spine} style={{ background: p.tint, color: p.ink }}>
                 <span className={styles.spineName}>{p.name}</span>
                 <span className={styles.spineLine}>{p.overview}</span>
-                <span className={styles.spineMeta}>{p.services.join(" · ")}</span>
+                <span className={styles.spineMeta}>
+                  {p.services.map((s) => (
+                    <span key={s}>{s}</span>
+                  ))}
+                </span>
                 <span className={styles.spineThumb} aria-hidden>
                   <Image src={p.image} alt="" fill sizes="220px" className={styles.photo} />
                 </span>

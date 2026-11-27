@@ -121,7 +121,6 @@ export default function Principles({ items }: { items: Principle[] }) {
         >
           <div className={styles.top}>
             <span className={styles.label}>{p.label}</span>
-            <span className={styles.num}>{String(i + 1).padStart(2, "0")}</span>
           </div>
           <div className={styles.frog} data-frog aria-hidden>
             <div className={styles.frogHop} data-frog-hop>

@@ -13,25 +13,21 @@
   gap: 16px;
 }
 
-.eyebrow {
-  font-size: var(--fs-label);
-  color: var(--fg-muted);
-  white-space: pre;
-}
-
 .title {
   font-weight: 500;
   font-size: var(--fs-display);
+  font-family: var(--font-heading);
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--heading-tracking);
   white-space: nowrap;
 }
 
 .code {
   color: var(--accent);
   font-size: max(64px, calc(var(--u) * 160));
+  font-family: var(--font-heading);
   line-height: 0.8;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--heading-tracking);
   white-space: nowrap;
 }
 

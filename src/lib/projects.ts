@@ -25,7 +25,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "mpu",
     name: "Mega Pertama Unggul",
-    services: ["Web Design", "Web Development"],
+    services: ["Web design", "Web development"],
     overview: "We organized their portfolio materials to align with professional standards, ensuring each element presents clearly and cohesively.",
     conclusion: "The refined profile is now consistent and ready for both publications.",
     quote: "The team’s attention to detail in organizing our portfolio materials was exceptional.",
@@ -39,7 +39,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "marlupi",
     name: "Marlupi Dance Academy",
-    services: ["Web Design", "Web Development"],
+    services: ["Web design", "Web development"],
     overview: "We restructured and redesigned Marlupi’s website while keeping their existing branding identity.",
     conclusion: "Marlupi now showcases a clean modern look of their profile",
     quote: "Working with Disco Frog Studio elevated our documentation to a premium standard.",
@@ -53,7 +53,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "zizi",
     name: "Zizi Calligraphy",
-    services: ["Web Design", "Web Development"],
+    services: ["Web design", "Web development"],
     overview: "We crafted a refined brand identity for Zizi Calligraphy, focusing on elegance, artistic expression, and the unique charm of custom lettering.",
     conclusion: "The finished branding elevates Zizi’s craft while making the brand more recognizable and memorable.",
     quote: "The result truly represents the artistic essence of my work—clean, expressive, and beautifully crafted.",
@@ -67,7 +67,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "formindo",
     name: "Formindo",
-    services: ["Web Design", "Web Development"],
+    services: ["Web design", "Web development"],
     overview: "We refined Formindo’s data structure to meet premium portfolio standards with precise presentation and clean layouts.",
     conclusion: "Project presentations are now more consistent and ready for various visual applications.",
     quote: "Disco Frog Studio’s work gave us the polished and consistent presentation materials we needed.",
@@ -81,7 +81,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "assa",
     name: "Assa Paper",
-    services: ["Web Design", "Web Development"],
+    services: ["Web design", "Web development"],
     overview: "Assa Paper partnered with us to create their backend system as well as creating a brand presence in the market.",
     conclusion: "Through a thoughtful redesign, Assa Paper now has a clearer and more polished digital platform for internal and external use.",
     quote: "The Disco Frog Studio team helped us present our brand professionally and clearly.",
@@ -95,7 +95,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "karya-alam-medika",
     name: "Karya Alam Medika",
-    services: ["Brand Identity", "Web Design", "Web Development"],
+    services: ["Brand identity", "Web design", "Web development"],
     overview: "We worked with Karya Alam Medika to strengthen their product strategy and refine their branding.",
     conclusion: "The improved brand positioning provides a stronger foundation for customer trust.",
     quote: "The strategy and visual direction delivered were exactly what our product line needed.",
@@ -109,7 +109,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "jbs",
     name: "JBS Villa",
-    services: ["Brand Identity"],
+    services: ["Brand identity"],
     overview: "We explored JBS Villa’s values to create a premium and inviting brand identity.",
     conclusion: "The final visual identity captures JBS Villa’s personality.",
     quote: "The new branding feels elegant and aligns with the atmosphere we want to convey.",
@@ -123,7 +123,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "bti",
     name: "Bhineka Tatamulya Industri",
-    services: ["Web Design", "Web Development", "Company Profile"],
+    services: ["Web design", "Web development", "Company profile"],
     overview: "We redesigned Bhineka Tatamulya Industri’s website with a clearer structure to elevate their digital presence and improve user navigation.",
     conclusion: "The redesign strengthened Bhineka Tatamulya Industri’s brand positioning and online credibility.",
     quote: "The new website feels clearer and more professional.",
@@ -137,7 +137,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "sas",
     name: "Sumber Anugerah Shipyard",
-    services: ["Brand Identity"],
+    services: ["Brand identity"],
     overview: "We improved their brand direction and strengthened their communication strategy.",
     conclusion: "The refined brand direction strengthens customer trust and market positioning.",
     quote: "The improved branding clearly communicates our identity.",
@@ -151,7 +151,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "ragam",
     name: "Ragam Collective",
-    services: ["Web Development"],
+    services: ["Web development"],
     overview: "We built a dynamic and responsive website using Framer for Ragam Collective, prioritizing flexibility and modern interactions.",
     conclusion: "The website provides them with a flexible and scalable digital platform.",
     quote: "Disco Frog brought our vision to life with a sleek website.",
@@ -165,7 +165,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "bmp",
     name: "PT Bintang Manunggal Pratama",
-    services: ["Web Design", "Web Development", "Company Profile"],
+    services: ["Web design", "Web development", "Company profile"],
     overview: "We designed a website for BMP that clearly communicates their maritime logistics expertise and operational capabilities.",
     conclusion: "The final website supports BMP’s long-term growth and market expansion.",
     quote: "Working with Disco Frog Studio was seamless from start to finish.",
@@ -179,7 +179,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "loi",
     name: "Lestari Osean Indonesia",
-    services: ["Web Design", "Web Development", "Company Profile"],
+    services: ["Web design", "Web development", "Company profile"],
     overview: "We designed LOI’s website to reflect their innovation in shipbuilding and maritime services.",
     conclusion: "The final website gives LOI a strong and credible digital identity.",
     quote: "Disco Frog Studio delivered a stunning website that exceeds our expectations.",
@@ -193,7 +193,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "lavely",
     name: "Lavely Music",
-    services: ["Web Design", "Web Development"],
+    services: ["Web design", "Web development"],
     overview: "Lavely Music wanted a digital presence that reflects their passion for music and creativity for weddings.",
     conclusion: "The final website captures Lavely Music’s vibrant personality and showcases the different services clearly.",
     quote: "Disco Frog Studio exceeded my expectations with their attention to detail.",
@@ -207,7 +207,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "spectra",
     name: "Spectra Consultant",
-    services: ["Web Design", "Web Development"],
+    services: ["Web design", "Web development"],
     overview: "We created a website that highlights Spectra Consultant’s experience and dedication to consulting excellence.",
     conclusion: "The final platform strengthens their digital presence and client engagement.",
     quote: "Disco Frog Studio impressed us with their communication and professionalism throughout the project.",
@@ -221,7 +221,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "fawkner",
     name: "Fawkner Property",
-    services: ["Web Design", "Web Development"],
+    services: ["Web design", "Web development"],
     overview: "We developed a modern website that communicates trust, clarity, and professionalism in real estate.",
     conclusion: "The new platform strengthens brand authority and improves user experience.",
     quote: "Their collaborative approach made working with Disco Frog Studio a pleasure.",
@@ -235,7 +235,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "walnut",
     name: "9 Walnut St",
-    services: ["Web Design", "Web Development", "Logo Design"],
+    services: ["Web design", "Web development", "Logo design"],
     overview: "We redesigned their logo and built a website that feels youthful, welcoming, and community-driven.",
     conclusion: "The new digital presence helps expand their reach and community engagement.",
     quote: "Disco Frog Studio made my project seamless with their creativity and professionalism.",
@@ -249,7 +249,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "hendy",
     name: "Hendy Liyanto",
-    services: ["Web Design", "Web Development"],
+    services: ["Web design", "Web development"],
     overview: "We helped Hendy Liyanto build a personal brand website that showcases his background, work, and leadership experience. The design emphasizes clarity, professionalism, and strong personal storytelling.",
     conclusion: "The result is a clean and modern personal website that communicates credibility and makes his professional journey easy to explore.",
     quote: "The team understood my vision perfectly and transformed it into a clean, well-structured personal website.",

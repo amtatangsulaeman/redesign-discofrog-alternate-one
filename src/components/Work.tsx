@@ -3,19 +3,19 @@
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "pixelarticons/react";
 import { gsap, useGSAP, EASE, REDUCED_MOTION } from "@/lib/gsap";
 import { attachPixelHover } from "@/lib/pixelHover";
 import { PROJECTS, projectBySlug } from "@/lib/projects";
 import SectionHeader from "./SectionHeader";
 import styles from "./Work.module.css";
 
-type Case = { name: string; tags: string; image: string; href: string; size: "lg" | "sm" };
+type Case = { name: string; tags: string[]; image: string; href: string; size: "lg" | "sm" };
 
 // featured four — content comes from the shared project list (scraped from the live site)
 const pick = (slug: string, size: Case["size"]): Case => {
   const p = projectBySlug(slug)!;
-  return { name: p.name, tags: p.services.join(" · "), image: p.image, href: p.href, size };
+  return { name: p.name, tags: p.services, image: p.image, href: p.href, size };
 };
 
 const ROWS: { cls: string; cases: Case[] }[] = [
@@ -73,7 +73,7 @@ export default function Work() {
 
   return (
     <section id="work" ref={root} className={styles.work}>
-      <SectionHeader eyebrow="Explore  01  /  Portfolio" title="Selected work" code="P.04" />
+      <SectionHeader title="Selected work" />
 
       {ROWS.map((row, r) => (
         <div key={r} className={`${styles.row} ${row.cls}`}>
@@ -82,20 +82,24 @@ export default function Work() {
               <div className={styles.media} data-media>
                 <Image
                   src={c.image}
-                  alt={`${c.name}: ${c.tags}`}
+                  alt={`${c.name}: ${c.tags.join(", ")}`}
                   fill
                   sizes={c.size === "lg" ? "(max-width: 800px) 100vw, 62vw" : "(max-width: 800px) 100vw, 31vw"}
                   className={styles.image}
                 />
                 <span className={styles.tag}>
                   <span>View work</span>
-                  <ArrowRight size={15} strokeWidth={2} aria-hidden />
+                  <ArrowRight width={24} height={24} aria-hidden />
                 </span>
               </div>
               <div className={styles.info} data-info>
                 <div className={styles.infoL}>
                   <h3 className={styles.name}>{c.name}</h3>
-                  <p className={styles.tags}>{c.tags}</p>
+                  <p className={styles.tags}>
+                    {c.tags.map((t) => (
+                      <span key={t}>{t}</span>
+                    ))}
+                  </p>
                 </div>
               </div>
             </Link>
@@ -106,7 +110,7 @@ export default function Work() {
       <Link href="/work" className={styles.seeAll}>
         <span className={styles.seeAllText}>See all projects</span>
         <sup className={styles.count}>{PROJECTS.length}</sup>
-        <ArrowRight className={styles.seeAllArrow} strokeWidth={1.75} aria-hidden />
+        <ArrowRight className={styles.seeAllArrow} aria-hidden />
       </Link>
     </section>
   );

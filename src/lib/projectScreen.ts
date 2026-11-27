@@ -63,18 +63,15 @@ function drawCover(
   ctx.restore();
 }
 
-// Lucide "arrow-right" (lucide.dev/icons/arrow-right), 24×24 stroke paths
-const LUCIDE_ARROW_RIGHT = ["M5 12h14", "m12 5 7 7-7 7"];
+// pixelarticons "arrow-right" (pixelarticons.com), 24×24 filled pixel paths
+const PIXEL_ARROW_RIGHT = ["M4 11v2h16v-2zm12 2v2h2v-2zm-2 2v2h2v-2zm-2 2v2h2v-2zm4-6V9h2v2z", "M14 15V7h2v8zm-2 2V5h2v12z"];
 
-function drawArrowRight(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string, stroke = 2) {
+function drawArrowRight(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 24, size / 24);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = stroke;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  LUCIDE_ARROW_RIGHT.forEach((d) => ctx.stroke(new Path2D(d)));
+  ctx.fillStyle = color;
+  PIXEL_ARROW_RIGHT.forEach((d) => ctx.fill(new Path2D(d)));
   ctx.restore();
 }
 
@@ -91,7 +88,7 @@ function pill(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
   ctx.arc(x - 26, y + 22, 12, 0, Math.PI * 2);
   ctx.fillStyle = C.yellow;
   ctx.fill();
-  drawArrowRight(ctx, x - 33, y + 15, 14, C.ink, 2.5);
+  drawArrowRight(ctx, x - 33, y + 15, 14, C.ink);
   ctx.textBaseline = "alphabetic";
 }
 
@@ -124,18 +121,10 @@ export async function drawProjectScreen(canvas: HTMLCanvasElement, fontFamily: s
   pill(ctx, "Let’s talk", SCREEN_W - pad, 16, f);
 
   // Section header
-  ctx.fillStyle = C.muted;
-  ctx.font = `500 14px ${f}`;
-  ctx.fillText("Explore  01  /  Portfolio", pad, 150);
   ctx.fillStyle = C.ink;
   ctx.font = `500 76px ${f}`;
   ctx.letterSpacing = "-2px";
   ctx.fillText("Selected work", pad - 3, 228);
-  ctx.font = `500 150px ${f}`;
-  ctx.letterSpacing = "-7px";
-  ctx.textAlign = "right";
-  ctx.fillText("P.04", SCREEN_W - pad, 234);
-  ctx.textAlign = "left";
   ctx.letterSpacing = "0px";
 
   // Case grid — 896/440 split of the full site, scaled to this width
@@ -171,7 +160,7 @@ export async function drawProjectScreen(canvas: HTMLCanvasElement, fontFamily: s
   ctx.fillStyle = C.ink;
   ctx.font = `500 14px ${f}`;
   ctx.fillText("View work", pad + 38, row1 + lgH - 39);
-  drawArrowRight(ctx, pad + 112, row1 + lgH - 51, 14, C.ink, 2.5);
+  drawArrowRight(ctx, pad + 112, row1 + lgH - 51, 14, C.ink);
 
   const row2 = row1 + Math.max(lgH, smH + offset) + 110;
   const row2Bottom = row2 + Math.max(lgH, smH + offset);
@@ -191,7 +180,7 @@ export async function drawProjectScreen(canvas: HTMLCanvasElement, fontFamily: s
   ctx.fillStyle = C.blue;
   ctx.font = `500 24px ${f}`;
   ctx.fillText("12", pad + seeW + 10, seeY + 54);
-  drawArrowRight(ctx, pad + seeW + 50, seeY + 42, 84, C.ink, 1.75);
+  drawArrowRight(ctx, pad + seeW + 50, seeY + 42, 84, C.ink);
 
   // CTA band fills the rest of the page
   const ctaY = seeY + 190;

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown } from "pixelarticons/react";
 import { gsap, useGSAP, REDUCED_MOTION } from "@/lib/gsap";
 import { drawProjectScreen, SCREEN_H, SCREEN_VIEW_H, SCREEN_W } from "@/lib/projectScreen";
 import { buildMacbook, CLOSED_ANGLE, D, DISPLAY_H, DISPLAY_W, DISPLAY_Y, OPEN_ANGLE, W } from "@/lib/macbookModel";
@@ -305,7 +305,7 @@ export default function MacbookShowcase() {
           scrollTrigger: {
             trigger: root.current,
             start: "top top",
-            end: "+=320%",
+            end: "+=200%",
             pin: q("[data-stage]")[0],
             pinSpacing: true,
             scrub: 1,
@@ -359,15 +359,16 @@ export default function MacbookShowcase() {
           .to(s, { power: 1, duration: 0.14, ease: "power1.out" }, 0.26)
           // dive into the display
           .to(s, { zoom: 1, duration: 0.2, ease: "power2.inOut" }, 0.44)
-          .to(q("[data-caption]"), { opacity: 1, y: 0, duration: 0.08 }, 0.6)
+          .to(q("[data-caption]"), { autoAlpha: 1, y: 0, duration: 0.08 }, 0.6)
           // scroll the projects page
           .to(s, { scroll: 1, duration: 0.34, ease: "power1.inOut" }, 0.64)
-          .to(q("[data-caption]"), { opacity: 0, duration: 0.06 }, 0.94);
+          .to(q("[data-caption]"), { autoAlpha: 0, duration: 0.06 }, 0.94);
       });
 
       mm.add(REDUCED_MOTION, () => {
         // Static: open laptop, screen on
         Object.assign(s, { lid: OPEN_ANGLE, open: 1, power: 1 });
+        gsap.set(q("[data-caption]"), { autoAlpha: 1, y: 0 });
         requestRender();
       });
 
@@ -404,7 +405,7 @@ export default function MacbookShowcase() {
   );
 
   return (
-    <section id="showcase" ref={root} className={styles.showcase} aria-label="Discofrog projects on a laptop">
+    <section id="showcase" ref={root} className={styles.showcase} aria-label="Discofrog projects on a handheld console">
       <div className={styles.stage} data-stage>
         <div ref={mount} className={styles.canvas} aria-hidden />
 
@@ -433,20 +434,25 @@ export default function MacbookShowcase() {
         </div>
 
         <div className={styles.intro} data-intro>
-          <p className={styles.eyebrow}>(Scroll to open the studio laptop)</p>
-          <h2 className={styles.title} aria-label="Our work, opened up.">
+          <h2 className={styles.title} aria-label="2026, wrapped up">
             <span data-title-in aria-hidden>
-              <span className={`${styles.tile} ${styles.tileYellow}`}>Our work,</span>
+              <span className={`${styles.tile} ${styles.tileYellow}`}>2026,</span>
             </span>
             <span data-title-in aria-hidden>
-              <span className={`${styles.tile} ${styles.tileInk}`}>opened up.</span>
+              <span className={`${styles.tile} ${styles.tileInk}`}>wrapped up</span>
             </span>
           </h2>
         </div>
 
-        <p className={styles.caption} data-caption>
-          Selected work · 2024/2025 <ArrowDown size={14} strokeWidth={2.25} aria-hidden />
-        </p>
+        {/* skips the rest of the pinned reel and lands on the next section */}
+        <button
+          type="button"
+          className={styles.caption}
+          data-caption
+          onClick={() => document.getElementById("studio")?.scrollIntoView({ behavior: "smooth" })}
+        >
+          Keep scrolling or jump to the next story <ArrowDown width={24} height={24} aria-hidden />
+        </button>
       </div>
     </section>
   );

@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight, Mail } from "pixelarticons/react";
 import { gsap, useGSAP, EASE, REDUCED_MOTION } from "@/lib/gsap";
 import type { Project } from "@/lib/projects";
 import Button from "./Button";
@@ -91,7 +91,7 @@ export default function CaseStudy({ project: p, more }: { project: Project; more
       {/* ——— Header ——— */}
       <header className={styles.head}>
         <p className={styles.label} data-fade>
-          <Link href="/work">Work</Link> <span aria-hidden>/</span> {p.name}
+          <Link href="/work" className="tap">Work</Link> <span aria-hidden>/</span> {p.name}
         </p>
         <div>
           <h1 className={styles.title}>
@@ -100,7 +100,9 @@ export default function CaseStudy({ project: p, more }: { project: Project; more
             </span>
           </h1>
           <p className={styles.tagline} data-fade>
-            {p.services.join(" · ")}
+            {p.services.map((s) => (
+              <span key={s}>{s}</span>
+            ))}
           </p>
         </div>
       </header>
@@ -185,7 +187,11 @@ export default function CaseStudy({ project: p, more }: { project: Project; more
                   <Image src={m.image} alt={`${m.name}: ${m.services.join(", ")}`} fill sizes="(max-width: 700px) 100vw, 33vw" className={styles.img} />
                 </div>
                 <h3 className={styles.name}>{m.name}</h3>
-                <p className={styles.services}>{m.services.join(" · ")}</p>
+                <p className={styles.services}>
+                  {m.services.map((s) => (
+                    <span key={s}>{s}</span>
+                  ))}
+                </p>
               </Link>
             </li>
           ))}

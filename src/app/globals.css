@@ -29,6 +29,10 @@
        label     500                   eyebrows, labels, buttons, chips (buttons/chips at 400)
        caption   —                     hints, fine print; mono indices + counters (uppercase)
      One-off display type (hero headline, CTA marquee, footer wordmark, big numerals) stays local. */
+  /* headings: Geist Pixel (Square), falling back to the body sans; pixel type wants no negative tracking */
+  --font-heading: var(--font-geist-pixel-square), var(--font-sans), system-ui, sans-serif;
+  --heading-tracking: 0;
+
   --fs-display: max(40px, calc(var(--u) * 80));
   --fs-h2: max(32px, calc(var(--u) * 48));
   --fs-statement: max(26px, calc(var(--u) * 40));
@@ -120,8 +124,10 @@ a {
   text-decoration: none;
 }
 
+/* every button speaks in the pixel face, like the headlines */
 button {
   font: inherit;
+  font-family: var(--font-heading);
   color: inherit;
   background: none;
   border: 0;
@@ -141,4 +147,63 @@ img {
 /* while the first-load preloader is up (see Preloader.tsx) */
 html[data-loading] {
   overflow: hidden;
+}
+
+/* any heading element not styled by a component still gets the heading face */
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+}
+
+/* nothing may widen the page sideways (decor such as glows and splashes reaches past the edges;
+   on phones that would grow the layout viewport). clip, not hidden: no scroll container, so
+   sticky and pinned sections keep working */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* ——— Pixel scrollbar: stepped corners like the menu button, on a see-through track ——— */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: rgba(26, 26, 22, 0.06);
+}
+
+/* the thumb can't be clipped, so the stepped shape is three stacked bars (2px steps) plus a
+   light pixel edge down the left */
+::-webkit-scrollbar-thumb {
+  --c: var(--yellow);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)) 2px 4px / 2px calc(100% - 8px) no-repeat,
+    linear-gradient(var(--c), var(--c)) 4px 0 / 4px 100% no-repeat,
+    linear-gradient(var(--c), var(--c)) 2px 2px / 8px calc(100% - 4px) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 4px / 12px calc(100% - 8px) no-repeat;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  --c: #ffd76b;
+}
+
+/* Firefox has no scrollbar pseudo-elements: closest is the same colours */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--yellow) rgba(26, 26, 22, 0.06);
+  }
+}
+
+/* Bigger hit area for small text links (aim ≥ 44px tall) without changing the layout */
+.tap {
+  position: relative;
+}
+
+.tap::after {
+  content: "";
+  position: absolute;
+  inset: -10px -6px;
 }

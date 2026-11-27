@@ -65,6 +65,7 @@
   gap: 0;
   padding: 8px 16px;
   border-radius: 48px;
+  font-family: var(--font-heading); /* pixel face, like the buttons */
   font-size: var(--fs-body);
   font-weight: 500;
   line-height: 26px;
@@ -109,21 +110,40 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: 50%;
-  background: var(--ink);
   color: var(--white);
-  /* keeps the button visible over the dark sections */
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.menuButton:hover {
-  transform: scale(1.08);
+/* stepped pixel disc behind the icon; the hairline keeps it visible over the dark sections */
+.menuShape {
+  width: 48px;
+  height: 48px;
+  overflow: visible;
+}
+
+.menuShape path {
+  fill: var(--ink);
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 1;
+  transition: fill 0.2s;
+}
+
+/* hover: a colour step, not a scale — scaling would smear the pixels */
+.menuButton:hover .menuShape path {
+  fill: #33332d;
+}
+
+.menuButton:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
 }
 
 .menuButton > svg {
   grid-area: 1 / 1;
   transition: opacity 0.3s, transform 0.5s var(--ease-out-expo);
+}
+
+.menuShape {
+  transition: none;
 }
 
 .iconClose {
@@ -196,10 +216,12 @@
   justify-content: center;
   padding: 10px var(--gutter) 14px;
   overflow: hidden;
-  font-size: max(52px, calc(var(--u) * 112));
+  /* capped by the screen width: the pixel face is monospaced, so "About us" must fit a phone */
+  font-size: min(max(52px, calc(var(--u) * 112)), 11.5vw);
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--heading-tracking);
   transition: color 0.35s;
 }
 

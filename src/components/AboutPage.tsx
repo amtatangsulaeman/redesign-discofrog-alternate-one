@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "pixelarticons/react";
 import { gsap, useGSAP, EASE, REDUCED_MOTION } from "@/lib/gsap";
 import { ABOUT } from "@/lib/about";
 import SectionHeader from "./SectionHeader";
@@ -38,7 +38,7 @@ export default function AboutPage() {
 
   return (
     <section ref={root} className={styles.page}>
-      <SectionHeader eyebrow="About  /  Discofrog Studio" title="About us" code="’21" />
+      <SectionHeader as="h1" title="About us" />
 
       {/* ——— Statement ——— */}
       <div className={styles.intro}>
@@ -99,10 +99,10 @@ export default function AboutPage() {
           ))}
           <div className={styles.office}>
             <span className={styles.city}>Contact</span>
-            <a href={`mailto:${ABOUT.email}`} className={styles.link}>
+            <a href={`mailto:${ABOUT.email}`} className={`${styles.link} tap`}>
               {ABOUT.email}
             </a>
-            <a href={ABOUT.whatsapp} className={styles.link} target="_blank" rel="noopener">
+            <a href={ABOUT.whatsapp} className={`${styles.link} tap`} target="_blank" rel="noopener">
               {ABOUT.phone}
             </a>
           </div>

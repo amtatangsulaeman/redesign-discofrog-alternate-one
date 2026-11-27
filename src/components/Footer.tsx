@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowRight, ArrowUp } from "lucide-react";
+import { ArrowRight, ArrowUp } from "pixelarticons/react";
 import { gsap, useGSAP, REDUCED_MOTION, pauseWhenOffscreen } from "@/lib/gsap";
 import { bringToLife, part } from "@/lib/frogLife";
+import { FROG_ANCHORS } from "@/lib/frogArt";
 import DiscoBall from "./DiscoBall";
 import Mascot from "./Mascot";
 import styles from "./Footer.module.css";
@@ -120,8 +121,8 @@ function buildDance(frog: HTMLElement, shadow: HTMLElement) {
   const pupils = [...part(frog, "Pupil L"), ...part(frog, "Pupil R")];
   const shines = [...part(frog, "Shine L"), ...part(frog, "Shine R")];
   const cheeks = [...part(frog, "Cheek L"), ...part(frog, "Cheek R")];
-  const EYE = "108 52";
-  const MOUTH = "108 100";
+  const EYE = FROG_ANCHORS.eye;
+  const MOUTH = FROG_ANCHORS.mouth;
   // bar 1: sings, the mouth opens on every hop
   for (let i = 0; i < 4; i++) {
     tl.to(mouth, { scaleY: 1.5, scaleX: 0.9, svgOrigin: MOUTH, duration: B * 0.25, ease: "power2.out" }, i * B + B * 0.18).to(
@@ -145,7 +146,7 @@ function buildDance(frog: HTMLElement, shadow: HTMLElement) {
     .to(mouth, { scaleY: 1.7, scaleX: 0.85, svgOrigin: MOUTH, duration: 0.2, ease: "power2.out" }, 6)
     .to(eyes, { scale: 1, duration: 0.2, ease: "power2.out" }, 6.75)
     .to(mouth, { scaleY: 1, scaleX: 1, duration: 0.25 }, 6.75)
-    .to(cheeks, { opacity: 1, scale: 1.2, svgOrigin: "108 107", duration: 0.2 }, 6.75)
+    .to(cheeks, { opacity: 1, scale: 1.2, svgOrigin: FROG_ANCHORS.cheek, duration: 0.2 }, 6.75)
     .to(cheeks, { opacity: 0.55, scale: 1, duration: 0.5 }, 7.3);
 
   tl.to({}, { duration: 8 - tl.duration() }); // pad to exactly 4 bars
@@ -255,13 +256,8 @@ export default function Footer() {
         <div className={styles.string} />
         <div className={styles.cap} />
         <div className={styles.ball}>
+          {/* pixel-rendered, so no soft shade or highlight overlays on top */}
           <DiscoBall className={styles.ballCanvas} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/figma/shade.svg" alt="" className={styles.shade} />
-          <div className={styles.highlight}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/figma/highlight.svg" alt="" />
-          </div>
         </div>
 
         <div className={styles.mascotSpot}>
@@ -291,8 +287,8 @@ export default function Footer() {
                 typeof l === "string" ? (
                   <p key={l}>{l}</p>
                 ) : (
-                  <a key={l.text} href={l.href} className={styles.link}>
-                    <ArrowRight size={15} strokeWidth={2} aria-hidden />
+                  <a key={l.text} href={l.href} className={`${styles.link} tap`}>
+                    <ArrowRight width={24} height={24} aria-hidden />
                     {l.text}
                   </a>
                 ),
@@ -301,8 +297,8 @@ export default function Footer() {
           </div>
         ))}
         <div className={styles.col}>
-          <button className={`${styles.colLabel} ${styles.toTop}`} onClick={toTop}>
-            Back to top <ArrowUp size={14} strokeWidth={2} aria-hidden />
+          <button className={`${styles.colLabel} ${styles.toTop} tap`} onClick={toTop}>
+            Back to top <ArrowUp width={24} height={24} aria-hidden />
           </button>
           <p className={styles.colBody}>© 2026 Disco Frog Studio</p>
         </div>

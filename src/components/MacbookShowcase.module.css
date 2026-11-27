@@ -47,13 +47,6 @@
   pointer-events: none;
 }
 
-.eyebrow {
-  font-family: var(--font-mono), monospace;
-  font-size: var(--fs-caption);
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
 /* Title as hero-style word tiles, landed slightly askew */
 .title {
   display: flex;
@@ -61,9 +54,10 @@
   justify-content: center;
   gap: 8px;
   font-size: max(30px, calc(var(--u) * 68));
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--heading-tracking);
   text-transform: uppercase;
 }
 
@@ -147,6 +141,18 @@
   font-weight: 500;
   white-space: nowrap;
   opacity: 0;
+  visibility: hidden; /* GSAP autoAlpha shows it, so it isn't clickable while invisible */
   transform: translateY(12px);
-  pointer-events: none;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.caption:hover {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.caption:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
 }
